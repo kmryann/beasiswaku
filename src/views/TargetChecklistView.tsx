@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   ArrowRight,
   CalendarClock,
+  Check,
   CheckCircle2,
   CheckSquare,
   Clock,
@@ -58,6 +59,66 @@ export default function TargetChecklistView({ slug }: { slug: string }) {
   const allItems = [...gapItems, ...adminItems];
   const allIds = allItems.map((i) => i.id);
 
+  // Hubungkan setiap tonggak timeline dengan progres nyata user agar status terlewat vs selesai akurat
+  const getMilestoneMeta = (code: string): { isDone: boolean; actionLabel?: string; actionHref?: string } => {
+    if (code === 'H-60') {
+      return {
+        isDone: progress.checklistDone,
+        actionLabel: 'Kejar di Checklist',
+        actionHref: '#checklist-persyaratan',
+      };
+    }
+    if (code === 'H-30') {
+      const done = progress.cvDone && progress.motletDone;
+      return {
+        isDone: done,
+        actionLabel: !progress.cvDone ? 'Kejar CV ATS' : 'Kejar Motivation Letter',
+        actionHref: !progress.cvDone
+          ? `/target/${scholarship.slug}/cv-review`
+          : `/target/${scholarship.slug}/motivation-letter`,
+      };
+    }
+    if (code === 'H-14') {
+      const done = progress.checklistDone && progress.cvDone && progress.motletDone;
+      return {
+        isDone: done,
+        actionLabel: !progress.checklistDone
+          ? 'Lengkapi Checklist'
+          : !progress.cvDone
+          ? 'Lengkapi CV ATS'
+          : 'Lengkapi Motivation Letter',
+        actionHref: !progress.checklistDone
+          ? '#checklist-persyaratan'
+          : !progress.cvDone
+          ? `/target/${scholarship.slug}/cv-review`
+          : `/target/${scholarship.slug}/motivation-letter`,
+      };
+    }
+    if (code === 'H-3') {
+      const interviewUnlocked = progress.checklistDone && progress.cvDone && progress.motletDone;
+      return {
+        isDone: progress.interviewDone,
+        actionLabel: interviewUnlocked ? 'Mulai Wawancara' : 'Tuntaskan berkas dulu',
+        actionHref: interviewUnlocked
+          ? `/target/${scholarship.slug}/wawancara`
+          : !progress.checklistDone
+          ? '#checklist-persyaratan'
+          : !progress.cvDone
+          ? `/target/${scholarship.slug}/cv-review`
+          : `/target/${scholarship.slug}/motivation-letter`,
+      };
+    }
+    return {
+      isDone: progress.isSubmitted,
+      actionLabel: progress.isReadyToApply ? 'Buka Siap Daftar' : undefined,
+      actionHref: progress.isReadyToApply ? `/target/${scholarship.slug}/siap-daftar` : undefined,
+    };
+  };
+
+  const overdueUnfinishedCount = timeline.filter(
+    (m) => m.isPastDue && !getMilestoneMeta(m.code).isDone
+  ).length;
+
   // Cari indeks pertama di mana targetDate >= todayIso agar penanda "Hari Ini" berada di posisi kronologis sebenarnya
   const todayInsertIdx = timeline.findIndex((m) => m.targetDate >= todayIso);
 
@@ -88,7 +149,7 @@ export default function TargetChecklistView({ slug }: { slug: string }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Kolom Kiri: Analisis Gap & Checklist Administrasi */}
-        <div className="lg:col-span-7 space-y-6">
+        <div id="checklist-persyaratan" className="scroll-mt-24 lg:col-span-7 space-y-6">
           {/* Analisis Gap Otomatis */}
           {gapItems.length > 0 ? (
             <section className="bg-white border border-[#D5E5E8] border-l-4 border-l-[#B45309] rounded-[20px] p-5 sm:p-6 space-y-3.5">
@@ -219,9 +280,9 @@ export default function TargetChecklistView({ slug }: { slug: string }) {
           </section>
         </div>
 
-        {/* Kolom Kanan: TIMELINE VERTIKAL BERJALUR & BERNODE (tanpa kotak kartu terpisah) */}
-        <aside className="lg:col-span-5 bg-white border border-[#D5E5E8] rounded-[20px] p-6 sm:p-7 space-y-6">
-          <div className="pb-5 border-b border-[#E9F3F4] flex items-start justify-between gap-3">
+        {/* Kolom Kanan: TIMELINE VERTIKAL BERJALUR & BERNODE (tersinkron dengan progres nyata) */}
+        <aside className="lg:col-span-5 bg-white border border-[#D5E5E8] rounded-[20px] p-6 sm:p-7 space-y-5">
+          <div className="pb-4 border-b border-[#E9F3F4] space-y-3">
             <div className="flex items-start gap-3">
               <CalendarClock className="w-5 h-5 text-[#2A8E9E] shrink-0 mt-0.5" strokeWidth={2} />
               <div>
@@ -236,6 +297,12 @@ export default function TargetChecklistView({ slug }: { slug: string }) {
                 </p>
               </div>
             </div>
+
+            {overdueUnfinishedCount > 0 ? (
+              <p className="text-[12.5px] text-[#92400E] bg-[#FFFBEB] border border-[#F59E0B]/40 rounded-[10px] px-3 py-2 leading-snug">
+                <strong>{overdueUnfinishedCount} jadwal terlewat</strong> belum tuntas — tetap bisa langsung kamu kejar sebelum tenggat akhir.
+              </p>
+            ) : null}
           </div>
 
           {/* Jalur Vertikal Menerus */}
@@ -244,13 +311,14 @@ export default function TargetChecklistView({ slug }: { slug: string }) {
               const isLast = idx === timeline.length - 1;
               const showTodayBefore =
                 todayInsertIdx === idx || (todayInsertIdx === -1 && isLast);
+              const meta = getMilestoneMeta(step.code);
+              const isOverdueUnfinished = step.isPastDue && !meta.isDone;
 
               return (
                 <React.Fragment key={step.code}>
                   {/* Penanda Posisi "Hari Ini" tepat pada jalur vertikal */}
                   {showTodayBefore ? (
                     <li className="relative flex items-center gap-4 pb-6" aria-label="Posisi hari ini">
-                      {/* Garis vertikal menerus dari titik Hari Ini ke tonggak di bawahnya */}
                       <span
                         className="absolute left-[13px] top-3 -bottom-1 w-[2px] bg-[#2A8E9E]/45"
                         aria-hidden="true"
@@ -269,12 +337,15 @@ export default function TargetChecklistView({ slug }: { slug: string }) {
                   ) : null}
 
                   {/* Node Tonggak Timeline */}
-                  <li className={`relative flex items-start gap-4 ${isLast ? '' : 'pb-7'}`}>
-                    {/* Garis vertikal menerus penuh melewati padding hingga menyentuh node berikutnya */}
+                  <li className={`relative flex items-start gap-4 ${isLast ? '' : 'pb-6'}`}>
                     {!isLast ? (
                       <span
                         className={`absolute left-[13px] top-6 -bottom-1 w-[2px] ${
-                          step.isCurrentFocus ? 'bg-[#2A8E9E]/50' : 'bg-[#D5E5E8]'
+                          meta.isDone
+                            ? 'bg-[#15803D]/55'
+                            : step.isCurrentFocus
+                            ? 'bg-[#2A8E9E]/50'
+                            : 'bg-[#D5E5E8]'
                         }`}
                         aria-hidden="true"
                       />
@@ -282,14 +353,16 @@ export default function TargetChecklistView({ slug }: { slug: string }) {
 
                     {/* Node Bulat */}
                     <div className="relative w-7 flex flex-col items-center shrink-0">
-
-                      {/* Ikon Node sesuai status */}
-                      {step.isDeadline ? (
+                      {meta.isDone ? (
+                        <span className="relative z-10 w-6 h-6 mt-0.5 rounded-full bg-[#15803D] text-white flex items-center justify-center shrink-0">
+                          <Check className="w-3.5 h-3.5" strokeWidth={2.6} />
+                        </span>
+                      ) : step.isDeadline ? (
                         <span className="relative z-10 w-7 h-7 rounded-full bg-[#180D39] text-white flex items-center justify-center shrink-0">
                           <Flag className="w-3.5 h-3.5" strokeWidth={2.2} />
                         </span>
-                      ) : step.isPastDue ? (
-                        <span className="relative z-10 w-6 h-6 mt-0.5 rounded-full bg-[#FEF3C7] border border-[#F59E0B]/60 text-[#B45309] flex items-center justify-center shrink-0">
+                      ) : isOverdueUnfinished ? (
+                        <span className="relative z-10 w-6 h-6 mt-0.5 rounded-full bg-[#FEF3C7] border border-[#F59E0B]/70 text-[#B45309] flex items-center justify-center shrink-0">
                           <Clock className="w-3.5 h-3.5" strokeWidth={2.2} />
                         </span>
                       ) : step.isCurrentFocus ? (
@@ -301,11 +374,13 @@ export default function TargetChecklistView({ slug }: { slug: string }) {
                       )}
                     </div>
 
-                    {/* Konten Tonggak (mengalir bersih di samping rail, tanpa kotak kartu!) */}
+                    {/* Konten Tonggak */}
                     <div
                       className={`flex-1 min-w-0 ${
-                        step.isCurrentFocus
+                        step.isCurrentFocus && !meta.isDone
                           ? 'bg-[#F3F9FA] border-l-[3px] border-[#2A8E9E] rounded-r-[12px] px-4 py-3 -mt-1'
+                          : isOverdueUnfinished
+                          ? 'bg-[#FFFDF5] border-l-[3px] border-[#F59E0B] rounded-r-[12px] px-3.5 py-2.5 -mt-0.5'
                           : 'pt-0.5'
                       }`}
                     >
@@ -313,12 +388,14 @@ export default function TargetChecklistView({ slug }: { slug: string }) {
                         <div className="flex items-center gap-2">
                           <span
                             className={`text-[12.5px] font-bold uppercase tracking-[0.05em] tabular-nums ${
-                              step.isDeadline
+                              meta.isDone
+                                ? 'text-[#15803D]'
+                                : step.isDeadline
                                 ? 'text-[#180D39]'
+                                : isOverdueUnfinished
+                                ? 'text-[#B45309]'
                                 : step.isCurrentFocus
                                 ? 'text-[#2A8E9E]'
-                                : step.isPastDue
-                                ? 'text-[#B45309]'
                                 : 'text-[#516166]'
                             }`}
                           >
@@ -326,14 +403,20 @@ export default function TargetChecklistView({ slug }: { slug: string }) {
                           </span>
                           <span
                             className={`text-[11.5px] font-semibold ${
-                              step.isPastDue ? 'text-[#B45309]' : 'text-[#708186]'
+                              meta.isDone
+                                ? 'text-[#15803D]'
+                                : isOverdueUnfinished
+                                ? 'text-[#B45309]'
+                                : 'text-[#708186]'
                             }`}
                           >
                             ·{' '}
-                            {step.isDeadline
+                            {meta.isDone
+                              ? 'Selesai'
+                              : step.isDeadline
                               ? 'Tenggat Akhir'
-                              : step.isPastDue
-                              ? 'Terlewati'
+                              : isOverdueUnfinished
+                              ? 'Terlewat · Belum selesai'
                               : step.isCurrentFocus
                               ? 'Fokus Saat Ini'
                               : 'Mendatang'}
@@ -349,15 +432,35 @@ export default function TargetChecklistView({ slug }: { slug: string }) {
                       </div>
 
                       <p
-                        className={`text-[14.5px] font-bold mt-1 leading-snug ${
-                          step.isPastDue ? 'text-[#516166]' : 'text-[#1D1E20]'
+                        className={`text-[14px] font-bold mt-1 leading-snug ${
+                          meta.isDone ? 'text-[#516166] line-through' : 'text-[#1D1E20]'
                         }`}
                       >
                         {step.title}
                       </p>
-                      <p className="text-[13px] text-[#516166] mt-1 leading-relaxed">
+                      <p className="text-[12.5px] text-[#516166] mt-0.5 leading-relaxed">
                         {step.description}
                       </p>
+
+                      {isOverdueUnfinished && meta.actionLabel && meta.actionHref ? (
+                        meta.actionHref.startsWith('#') ? (
+                          <a
+                            href={meta.actionHref}
+                            className="inline-flex items-center gap-1 text-[12px] font-bold text-[#B45309] hover:underline mt-2"
+                          >
+                            <span>{meta.actionLabel}</span>
+                            <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.2} />
+                          </a>
+                        ) : (
+                          <Link
+                            href={meta.actionHref}
+                            className="inline-flex items-center gap-1 text-[12px] font-bold text-[#B45309] hover:underline mt-2"
+                          >
+                            <span>{meta.actionLabel}</span>
+                            <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.2} />
+                          </Link>
+                        )
+                      ) : null}
                     </div>
                   </li>
                 </React.Fragment>

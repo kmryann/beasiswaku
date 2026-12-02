@@ -8,6 +8,7 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  ChevronDown,
   ExternalLink,
   Sparkles,
   Target,
@@ -96,7 +97,7 @@ export default function BeasiswaDetailView({ slug }: { slug: string }) {
       <article className="bg-white border border-[#C8DCE0] rounded-[24px] overflow-hidden">
         {/* Bagian 1: Header Beasiswa + Banner SVG + Match Score + Aksi */}
         <div className="border-b border-[#BFD5DA]">
-          <div className="w-full aspect-[20/9] max-h-[290px] bg-[#180D39] overflow-hidden">
+          <div className="w-full aspect-[24/9] max-h-[195px] bg-[#180D39] overflow-hidden">
             <img
               src={scholarship.image}
               alt={scholarship.name}
@@ -104,9 +105,9 @@ export default function BeasiswaDetailView({ slug }: { slug: string }) {
             />
           </div>
 
-          <div className="p-6 sm:p-8 lg:p-10 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-5">
-              <div className="space-y-2">
+          <div className="p-5 sm:p-7 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div className="space-y-1.5">
                 <p className="text-[12px] font-bold uppercase tracking-[0.07em] text-[#2A8E9E]">
                   {scholarship.scope === 'DALAM_NEGERI'
                     ? 'Beasiswa S1 Dalam Negeri'
@@ -114,23 +115,23 @@ export default function BeasiswaDetailView({ slug }: { slug: string }) {
                   <span className="mx-2 text-[#B8D0D4]">|</span>
                   {scholarship.provider}
                 </p>
-                <h1 className="text-[28px] lg:text-[34px] font-normal tracking-[-0.03em] text-[#180D39] leading-tight">
+                <h1 className="text-[26px] lg:text-[32px] font-normal tracking-[-0.03em] text-[#180D39] leading-tight">
                   {scholarship.name}
                 </h1>
-                <p className="text-[14.5px] text-[#516166]">{scholarship.programType}</p>
+                <p className="text-[14px] text-[#516166]">{scholarship.programType}</p>
               </div>
 
               <MatchScoreRing score={evaluation.score} size="lg" caption="Match Score" />
             </div>
 
-            <div className="bg-[#F3F9FA] border-l-[3px] border-[#2A8E9E] rounded-r-[12px] px-4 py-3.5">
-              <p className="text-[11.5px] font-bold uppercase tracking-[0.06em] text-[#2A8E9E] mb-1">
+            <div className="bg-[#F3F9FA] border-l-[3px] border-[#2A8E9E] rounded-r-[12px] px-4 py-3">
+              <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#2A8E9E] mb-0.5">
                 Ringkasan Kecocokan Profilmu
               </p>
-              <p className="text-[14px] text-[#1D1E20] leading-relaxed">{evaluation.reasoning}</p>
+              <p className="text-[13.5px] text-[#1D1E20] leading-relaxed">{evaluation.reasoning}</p>
             </div>
 
-            <div className="pt-5 border-t border-[#BFD5DA] flex flex-wrap items-center justify-between gap-4">
+            <div className="pt-4 border-t border-[#BFD5DA] flex flex-wrap items-center justify-between gap-4">
               <DeadlineDisplay deadline={scholarship.deadline} showLabel />
 
               <div className="flex flex-wrap items-center gap-2.5">
@@ -172,7 +173,7 @@ export default function BeasiswaDetailView({ slug }: { slug: string }) {
 
         {/* Bagian 2 (Opsional): Pita Peringatan Gap Terintegrasi (tanpa kartu terpisah) */}
         {evaluation.gapActions.length > 0 ? (
-          <div className="bg-[#FFFDF5] border-b border-[#BFD5DA] px-6 sm:px-8 lg:px-10 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-[#FFFDF5] border-b border-[#BFD5DA] px-5 sm:px-7 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-[#B45309] shrink-0 mt-0.5" strokeWidth={2} />
               <div>
@@ -195,18 +196,49 @@ export default function BeasiswaDetailView({ slug }: { slug: string }) {
           </div>
         ) : null}
 
+        {/* Bar Navigasi Cepat Rincian — penanda jelas bahwa ada informasi lengkap di bawah */}
+        <nav
+          aria-label="Lompat ke rincian beasiswa"
+          className="bg-[#F3F9FA] border-b border-[#BFD5DA] px-5 sm:px-7 py-2.5 flex flex-wrap items-center justify-between gap-3 text-[12.5px]"
+        >
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 font-semibold text-[#516166]">
+            <a href="#tentang-beasiswa" className="hover:text-[#2A8E9E] transition-colors">
+              Tentang
+            </a>
+            <a href="#benefit-beasiswa" className="hover:text-[#2A8E9E] transition-colors">
+              Benefit ({scholarship.benefits.length})
+            </a>
+            <a href="#status-kriteria" className="hover:text-[#2A8E9E] transition-colors">
+              Status Kriteria ({evaluation.criteria.length})
+            </a>
+            <a href="#daftar-berkas" className="hover:text-[#2A8E9E] transition-colors">
+              Daftar Berkas ({scholarship.mandatoryChecklist.length})
+            </a>
+          </div>
+          <a
+            href="#rincian-beasiswa"
+            className="inline-flex items-center gap-1 font-bold text-[#2A8E9E] hover:underline shrink-0"
+          >
+            <span>Lihat Rincian</span>
+            <ChevronDown className="w-3.5 h-3.5" strokeWidth={2.2} />
+          </a>
+        </nav>
+
         {/* Bagian 3: Konten Dokumen Utuh 2 Kolom dengan Garis Pemisah Jelas */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 lg:divide-x divide-[#BFD5DA]">
+        <div
+          id="rincian-beasiswa"
+          className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 lg:divide-x divide-[#BFD5DA]"
+        >
           {/* Kolom Kiri: Tentang, Benefit, Nilai Inti */}
-          <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 divide-y divide-[#BFD5DA]">
-            <section className="pb-8 space-y-3">
+          <div className="lg:col-span-7 p-5 sm:p-7 lg:p-8 divide-y divide-[#BFD5DA]">
+            <section id="tentang-beasiswa" className="scroll-mt-24 pb-7 space-y-2.5">
               <h2 className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
                 Tentang Beasiswa
               </h2>
-              <p className="text-[15px] text-[#1D1E20] leading-[1.7]">{scholarship.about}</p>
+              <p className="text-[14.5px] text-[#1D1E20] leading-[1.7]">{scholarship.about}</p>
             </section>
 
-            <section className="py-8 space-y-4">
+            <section id="benefit-beasiswa" className="scroll-mt-24 py-7 space-y-3.5">
               <h2 className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
                 Benefit Beasiswa
               </h2>
@@ -220,7 +252,7 @@ export default function BeasiswaDetailView({ slug }: { slug: string }) {
               </ul>
             </section>
 
-            <section className="pt-8 space-y-4">
+            <section id="nilai-inti" className="scroll-mt-24 pt-7 space-y-4">
               <div>
                 <h2 className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
                   Nilai Inti (Core Values)
@@ -246,8 +278,8 @@ export default function BeasiswaDetailView({ slug }: { slug: string }) {
           </div>
 
           {/* Kolom Kanan: Rincian Kriteria & Daftar Berkas */}
-          <div className="lg:col-span-5 p-6 sm:p-8 lg:p-10 bg-[#FAFDFE] border-t lg:border-t-0 border-[#BFD5DA] divide-y divide-[#BFD5DA]">
-            <section className="pb-8 space-y-4">
+          <div className="lg:col-span-5 p-5 sm:p-7 lg:p-8 bg-[#FAFDFE] border-t lg:border-t-0 border-[#BFD5DA] divide-y divide-[#BFD5DA]">
+            <section id="status-kriteria" className="scroll-mt-24 pb-7 space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
                   Rincian Status Kriteria
@@ -263,7 +295,7 @@ export default function BeasiswaDetailView({ slug }: { slug: string }) {
               </div>
             </section>
 
-            <section className="pt-8 space-y-4">
+            <section id="daftar-berkas" className="scroll-mt-24 pt-7 space-y-4">
               <h2 className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
                 Daftar Berkas Utama
               </h2>

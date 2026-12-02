@@ -116,30 +116,30 @@ export default function OnboardingPage() {
 
     if (targetStep === 1) {
       if (!draft.fullName.trim()) {
-        nextErrors.fullName = 'Nama lengkap wajib diisi.';
+        nextErrors.fullName = 'Wajib diisi.';
       }
       if (!draft.university.trim()) {
-        nextErrors.university = 'Nama universitas wajib diisi.';
+        nextErrors.university = 'Wajib diisi.';
       }
       if (!draft.major.trim()) {
-        nextErrors.major = 'Program studi / jurusan wajib diisi.';
+        nextErrors.major = 'Wajib diisi.';
       }
       if (draft.semester > 1 && (draft.gpa === null || Number.isNaN(draft.gpa))) {
-        nextErrors.gpa = 'IPK terakhir wajib diisi untuk semester 2 ke atas.';
+        nextErrors.gpa = 'Wajib diisi (semester 2+).';
       } else if (draft.gpa !== null && (draft.gpa < 0 || draft.gpa > 4)) {
-        nextErrors.gpa = 'Masukkan IPK antara 0.00 sampai 4.00.';
+        nextErrors.gpa = 'Rentang 0.00–4.00.';
       }
       if (
         draft.englishTestType !== 'NONE' &&
         (draft.englishScore === null || Number.isNaN(draft.englishScore) || draft.englishScore <= 0)
       ) {
-        nextErrors.englishScore = 'Masukkan skor tes bahasa Inggris yang sesuai.';
+        nextErrors.englishScore = 'Masukkan skor tes.';
       }
     }
 
     if (targetStep === 2) {
       if (!draft.financialNeedLevel) {
-        nextErrors.financialNeedLevel = 'Pilih salah satu tingkat kebutuhan dukungan finansial.';
+        nextErrors.financialNeedLevel = 'Pilih salah satu opsi.';
       }
     }
 
@@ -148,10 +148,10 @@ export default function OnboardingPage() {
       const hasOrgName = Boolean(orgName.trim());
 
       if (hasOrgRole && !hasOrgName) {
-        nextErrors.orgName = 'Lengkapi nama organisasi sesuai peran yang diisi.';
+        nextErrors.orgName = 'Lengkapi nama organisasi.';
       }
       if (hasOrgName && !hasOrgRole) {
-        nextErrors.orgRole = 'Lengkapi peranmu di organisasi tersebut.';
+        nextErrors.orgRole = 'Lengkapi peran organisasi.';
       }
     }
 
@@ -177,9 +177,7 @@ export default function OnboardingPage() {
       const stepErrs = validateStep(checkStep);
       if (Object.keys(stepErrs).length > 0) {
         setErrors(stepErrs);
-        setStepAlert(
-          `Lengkapi kolom wajib di Langkah ${checkStep} dulu sebelum lanjut ke langkah berikutnya.`
-        );
+        setStepAlert(`Lengkapi kolom wajib di Langkah ${checkStep}.`);
         if (checkStep !== step) {
           setSlideDir(checkStep > step ? 'next' : 'prev');
           setHasInteractedStep(true);
@@ -228,9 +226,7 @@ export default function OnboardingPage() {
       const stepErrs = validateStep(checkStep);
       if (Object.keys(stepErrs).length > 0) {
         setErrors(stepErrs);
-        setStepAlert(
-          `Lengkapi data wajib di Langkah ${checkStep} dulu agar sistem bisa menyusun rekomendasi yang akurat.`
-        );
+        setStepAlert(`Lengkapi kolom wajib di Langkah ${checkStep}.`);
         if (checkStep !== step) {
           setSlideDir(checkStep > step ? 'next' : 'prev');
           setHasInteractedStep(true);
@@ -370,22 +366,6 @@ export default function OnboardingPage() {
               fillLabel="Isi Contoh Profil"
             />
           </div>
-
-          {/* Peringatan Validasi Langkah */}
-          {stepAlert ? (
-            <div
-              role="alert"
-              className="p-4 rounded-[12px] bg-[#FEF2F2] border border-[#B91C1C]/30 flex items-start gap-3 text-[#991B1B]"
-            >
-              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-[#B91C1C]" strokeWidth={2} />
-              <div className="text-[13.5px] leading-snug">
-                <p className="font-bold">{stepAlert}</p>
-                <p className="text-[#991B1B]/85 mt-0.5">
-                  Atau klik tombol <strong>Isi Contoh Profil</strong> di kanan atas untuk mencoba cepat.
-                </p>
-              </div>
-            </div>
-          ) : null}
 
           {/* Kontainer Form dengan Animasi Bergeser tiap Langkah */}
           <div className="overflow-hidden">
@@ -903,8 +883,8 @@ export default function OnboardingPage() {
             </div>
           </div>
 
-          {/* Tombol Navigasi Langkah */}
-          <div className="pt-6 border-t border-[#C8DCE0] flex items-center justify-between gap-4">
+          {/* Tombol Navigasi Langkah + Catatan Validasi Ringkas */}
+          <div className="pt-6 border-t border-[#C8DCE0] flex flex-wrap items-center justify-between gap-4">
             {step > 1 ? (
               <button
                 type="button"
@@ -920,25 +900,37 @@ export default function OnboardingPage() {
               </Link>
             )}
 
-            {step < 3 ? (
-              <button
-                type="button"
-                onClick={() => goToStep((step + 1) as 1 | 2 | 3)}
-                className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-[10px] bg-[#2A8E9E] text-white text-[14.5px] font-semibold hover:bg-[#227785] transition-colors"
-              >
-                <span>Lanjut ke Langkah {step + 1}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleFinish}
-                className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-[10px] bg-[#2A8E9E] text-white text-[14.5px] font-semibold hover:bg-[#227785] transition-colors"
-              >
-                <span>Lihat Rekomendasi Saya</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            )}
+            <div className="flex flex-wrap items-center gap-3 ml-auto">
+              {stepAlert ? (
+                <span
+                  role="alert"
+                  className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#B91C1C]"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={2} />
+                  <span>{stepAlert}</span>
+                </span>
+              ) : null}
+
+              {step < 3 ? (
+                <button
+                  type="button"
+                  onClick={() => goToStep((step + 1) as 1 | 2 | 3)}
+                  className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-[10px] bg-[#2A8E9E] text-white text-[14.5px] font-semibold hover:bg-[#227785] transition-colors"
+                >
+                  <span>Lanjut ke Langkah {step + 1}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleFinish}
+                  className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-[10px] bg-[#2A8E9E] text-white text-[14.5px] font-semibold hover:bg-[#227785] transition-colors"
+                >
+                  <span>Lihat Rekomendasi Saya</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
+            </div>
           </div>
         </section>
       </main>
