@@ -1,0 +1,37 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+
+# Next.js build output
+/.next/
+/out/
+/build
+
+# Environment & Vercel
+.env*
+.vercel
+
+# Debug & OS files
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.DS_Store
+*.pem
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Dokumen internal, referensi, & draft lokal (tidak perlu ter-push ke repo/Vercel)
+PRD.md
+DESIGN.md
+catatan.txt
+web.txt
+references/
+assets/
+index.html
+styles.css
+.agents/
+skills-lock.json

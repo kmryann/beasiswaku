@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" width="800" height="360">
+  <defs>
+    <linearGradient id="bg-djarum-plus" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E1B4B" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+    <pattern id="grid-djarum-plus" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1" />
+    </pattern>
+  </defs>
+  <rect width="800" height="360" fill="url(#bg-djarum-plus)" />
+  <rect width="800" height="360" fill="url(#grid-djarum-plus)" />
+  
+      <g transform="translate(640, 180)">
+        <circle cx="0" cy="0" r="140" fill="none" stroke="#60A5FA" stroke-opacity="0.22" stroke-width="2" />
+        <circle cx="0" cy="0" r="95" fill="none" stroke="#60A5FA" stroke-opacity="0.32" stroke-width="1.5" />
+        <polygon points="0,-125 26,-26 125,0 26,26 0,125 -26,26 -125,0 -26,-26" fill="#60A5FA" fill-opacity="0.16" stroke="#60A5FA" stroke-opacity="0.45" stroke-width="2" />
+        <circle cx="0" cy="0" r="16" fill="#60A5FA" fill-opacity="0.35" />
+      </g>
+    
+  <g transform="translate(40, 155)">
+    <text x="0" y="0" fill="#60A5FA" font-family="sans-serif" font-size="13" font-weight="700" letter-spacing="2.5">DJARUM FOUNDATION</text>
+    <text x="0" y="36" fill="#FFFFFF" font-family="sans-serif" font-size="27" font-weight="800" letter-spacing="0.5">DJARUM BEASISWA PLUS</text>
+    <rect x="0" y="54" width="84" height="5" rx="2.5" fill="#60A5FA" />
+  </g>
+  <g transform="translate(668, 286)">
+    <rect x="0" y="0" width="92" height="30" rx="6" fill="#0F172A" fill-opacity="0.55" stroke="#60A5FA" stroke-opacity="0.5" stroke-width="1.5" />
+    <text x="46" y="20" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="13" font-weight="700" letter-spacing="2">ID-02</text>
+  </g>
+</svg>

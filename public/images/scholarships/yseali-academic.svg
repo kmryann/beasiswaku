@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" width="800" height="360">
+  <defs>
+    <linearGradient id="bg-yseali" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#180D39" />
+      <stop offset="100%" stop-color="#4338CA" />
+    </linearGradient>
+    <pattern id="grid-yseali" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1" />
+    </pattern>
+  </defs>
+  <rect width="800" height="360" fill="url(#bg-yseali)" />
+  <rect width="800" height="360" fill="url(#grid-yseali)" />
+  <g transform="translate(640, 180)">
+    <circle cx="0" cy="0" r="130" fill="none" stroke="#A5B4FC" stroke-opacity="0.24" stroke-width="2" />
+    <circle cx="0" cy="0" r="85" fill="#A5B4FC" fill-opacity="0.12" stroke="#A5B4FC" stroke-opacity="0.38" stroke-width="2" />
+    <polygon points="0,-105 24,-24 105,0 24,24 0,105 -24,24 -105,0 -24,-24" fill="#A5B4FC" fill-opacity="0.18" stroke="#A5B4FC" stroke-opacity="0.45" stroke-width="2" />
+  </g>
+  <g transform="translate(40, 155)">
+    <text x="0" y="0" fill="#A5B4FC" font-family="sans-serif" font-size="13" font-weight="700" letter-spacing="2.5">U.S. MISSION TO ASEAN • USA</text>
+    <text x="0" y="36" fill="#FFFFFF" font-family="sans-serif" font-size="27" font-weight="800" letter-spacing="0.5">YSEALI ACADEMIC FELLOWS</text>
+    <rect x="0" y="54" width="84" height="5" rx="2.5" fill="#A5B4FC" />
+  </g>
+  <g transform="translate(668, 286)">
+    <rect x="0" y="0" width="92" height="30" rx="6" fill="#0F172A" fill-opacity="0.55" stroke="#A5B4FC" stroke-opacity="0.5" stroke-width="1.5" />
+    <text x="46" y="20" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="13" font-weight="700" letter-spacing="2">US-12</text>
+  </g>
+</svg>
