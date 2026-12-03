@@ -8,37 +8,35 @@ export interface SamplePersona {
 }
 
 export const SAMPLE_PERSONA: SamplePersona = {
-  id: 'raka-stem',
+  id: 'raka-mid',
   shortLabel: 'Contoh Profil Mahasiswa S1',
-  tagline: 'Raka Pratama · Teknik Informatika · Sem 5 · IPK 3.78 · IELTS 6.5',
+  tagline: 'Raka Pratama · Teknik Informatika · Sem 4 · IPK 3.38 · TOEFL ITP 515',
   profile: {
-    personaId: 'raka-stem',
+    personaId: 'raka-mid',
     fullName: 'Raka Pratama',
-    university: 'Institut Teknologi Sepuluh Nopember',
+    university: 'Universitas Gadjah Mada',
     facultyCluster: 'STEM',
     major: 'Teknik Informatika',
-    semester: 5,
-    gpa: 3.78,
-    englishTestType: 'IELTS',
-    englishScore: 6.5,
+    semester: 4,
+    gpa: 3.38,
+    englishTestType: 'TOEFL_ITP',
+    englishScore: 515,
     financialNeedLevel: 'MENENGAH',
     hasKipKOrSktm: false,
     organizations: [
       {
-        role: 'Staf Divisi Riset & Keilmuan',
+        role: 'Staf Divisi Acara',
         orgName: 'Himpunan Mahasiswa Teknik Informatika',
         isLeadership: false,
-        summary: 'Mengelola kelas riset mingguan untuk 45 mahasiswa baru dan mengkurasi materi data science.',
+        summary: 'Membantu pelaksanaan seminar jurusan dan kegiatan kaderisasi mahasiswa baru.',
       },
     ],
     achievements: [
-      { title: 'Juara 2 GEMASTIK Divisi Data Mining', level: 'Nasional', year: 2026 },
-      { title: 'Best Paper Seminar Nasional Informatika', level: 'Nasional', year: 2025 },
+      { title: 'Finalis Lomba Karya Tulis Ilmiah Fakultas', level: 'Kampus', year: 2025 },
     ],
-    hasResearchOrPublication: true,
-    researchSummary:
-      'Asisten peneliti sistem deteksi dini kekeringan lahan pertanian berbasis machine learning untuk desa binaan Jawa Timur.',
-    volunteeringSummary: 'Relawan pelatihan literasi digital bagi pelaku UMKM sekitar kampus.',
+    hasResearchOrPublication: false,
+    researchSummary: '',
+    volunteeringSummary: 'Panitia bakti sosial jurusan bersama mahasiswa baru di sekitar kampus.',
     preferredScope: 'SEMUA',
   },
 };

@@ -8,15 +8,15 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
-  ChevronDown,
   ExternalLink,
+  HelpCircle,
   Sparkles,
   Target,
   Trash2,
+  XCircle,
 } from 'lucide-react';
 import { MatchScoreRing } from '@/components/MatchScoreRing';
 import { DeadlineDisplay } from '@/components/DeadlineDisplay';
-import { CriteriaStatusItem } from '@/components/CriteriaStatusItem';
 import { ConfirmRemoveTargetModal } from '@/components/ConfirmRemoveTargetModal';
 import { getScholarshipBySlug } from '@/data/scholarships';
 import { useBeasiswaku } from '@/context/BeasiswakuContext';
@@ -50,6 +50,26 @@ export default function BeasiswaDetailView({ slug }: { slug: string }) {
 
   const evaluation = evaluations[scholarship.id];
   const isTarget = Boolean(targets[scholarship.id]);
+
+  const metCriteria = evaluation.criteria.filter((c) => c.status === 'MET');
+  const missingCriteria = evaluation.criteria.filter((c) => c.status !== 'MET');
+  const unmetCount = evaluation.criteria.filter((c) => c.status === 'UNMET').length;
+  const partialCount = evaluation.criteria.filter(
+    (c) => c.status === 'PARTIAL' || c.status === 'UNKNOWN'
+  ).length;
+
+  const fitHeadline =
+    evaluation.score >= 82
+      ? 'Sangat Direkomendasikan'
+      : evaluation.score >= 70
+      ? 'Cocok · Ada Celah untuk Dikejar'
+      : 'Perlu Persiapan Ekstra';
+  const fitColor =
+    evaluation.score >= 82
+      ? 'text-[#15803D]'
+      : evaluation.score >= 70
+      ? 'text-[#2A8E9E]'
+      : 'text-[#B45309]';
 
   const backTarget =
     lastOriginPath === '/katalog'
@@ -88,232 +108,301 @@ export default function BeasiswaDetailView({ slug }: { slug: string }) {
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#2A8E9E] hover:underline"
         >
-          <span>Situs Resmi Penyelenggara</span>
+          <span>Situs Resmi</span>
           <ExternalLink className="w-3.5 h-3.5" />
         </a>
       </div>
 
-      {/* SATU LEMBAR DOKUMEN UTUH (tanpa kartu terpisah-pisah, garis pembatas jelas) */}
-      <article className="bg-white border border-[#C8DCE0] rounded-[24px] overflow-hidden">
-        {/* Bagian 1: Header Beasiswa + Banner SVG + Match Score + Aksi */}
-        <div className="border-b border-[#BFD5DA]">
-          <div className="w-full aspect-[24/9] max-h-[195px] bg-[#180D39] overflow-hidden">
-            <img
-              src={scholarship.image}
-              alt={scholarship.name}
-              className="w-full h-full object-cover"
-            />
+      {/* BAGIAN 1: HEADER RINGKAS + AKSI UTAMA */}
+      <section className="bg-white border border-[#C8DCE0] rounded-[20px] overflow-hidden">
+        <div className="w-full h-[130px] sm:h-[155px] bg-[#180D39] overflow-hidden">
+          <img
+            src={scholarship.image}
+            alt={scholarship.name}
+            className="w-full h-full object-cover"
+          />
+        </div>
+
+        <div className="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1 min-w-0">
+            <p className="text-[11.5px] font-bold uppercase tracking-[0.07em] text-[#2A8E9E]">
+              {scholarship.scope === 'DALAM_NEGERI' ? 'Dalam Negeri' : 'Luar Negeri'}
+              <span className="mx-2 text-[#B8D0D4]">|</span>
+              {scholarship.provider}
+            </p>
+            <h1 className="text-[24px] lg:text-[28px] font-bold tracking-[-0.025em] text-[#180D39] leading-tight">
+              {scholarship.name}
+            </h1>
+            <p className="text-[13.5px] text-[#516166]">{scholarship.programType}</p>
           </div>
 
-          <div className="p-5 sm:p-7 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div className="space-y-1.5">
-                <p className="text-[12px] font-bold uppercase tracking-[0.07em] text-[#2A8E9E]">
-                  {scholarship.scope === 'DALAM_NEGERI'
-                    ? 'Beasiswa S1 Dalam Negeri'
-                    : 'Pertukaran S1 Luar Negeri'}
-                  <span className="mx-2 text-[#B8D0D4]">|</span>
-                  {scholarship.provider}
-                </p>
-                <h1 className="text-[26px] lg:text-[32px] font-normal tracking-[-0.03em] text-[#180D39] leading-tight">
-                  {scholarship.name}
-                </h1>
-                <p className="text-[14px] text-[#516166]">{scholarship.programType}</p>
-              </div>
-
-              <MatchScoreRing score={evaluation.score} size="lg" caption="Match Score" />
-            </div>
-
-            <div className="bg-[#F3F9FA] border-l-[3px] border-[#2A8E9E] rounded-r-[12px] px-4 py-3">
-              <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#2A8E9E] mb-0.5">
-                Ringkasan Kecocokan Profilmu
-              </p>
-              <p className="text-[13.5px] text-[#1D1E20] leading-relaxed">{evaluation.reasoning}</p>
-            </div>
-
-            <div className="pt-4 border-t border-[#BFD5DA] flex flex-wrap items-center justify-between gap-4">
-              <DeadlineDisplay deadline={scholarship.deadline} showLabel />
-
-              <div className="flex flex-wrap items-center gap-2.5">
-                {isTarget ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={handleSetTarget}
-                      className="inline-flex items-center gap-2 h-11 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[14px] font-semibold hover:bg-[#227785] transition-colors"
-                    >
-                      <Check className="w-4 h-4" />
-                      <span>Buka Workspace Target</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setConfirmRemoveOpen(true)}
-                      aria-label="Hapus dari Target Saya"
-                      title="Hapus dari Target Saya"
-                      className="h-11 w-11 rounded-[10px] border border-[#D5E5E8] flex items-center justify-center text-[#516166] hover:border-[#B91C1C] hover:text-[#B91C1C]"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </>
-                ) : (
+          <div className="flex flex-wrap items-center gap-4 shrink-0">
+            <DeadlineDisplay deadline={scholarship.deadline} showLabel />
+            <div className="flex items-center gap-2">
+              {isTarget ? (
+                <>
                   <button
                     type="button"
                     onClick={handleSetTarget}
-                    className="inline-flex items-center gap-2 h-11 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[14px] font-semibold hover:bg-[#227785] transition-colors tabular-nums"
+                    className="inline-flex items-center gap-2 h-10 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785] transition-colors"
                   >
-                    <Target className="w-4 h-4" />
-                    <span>Jadikan Target ({targetIds.length}/2)</span>
+                    <Check className="w-4 h-4" />
+                    <span>Buka Workspace</span>
+                    <ArrowRight className="w-4 h-4" />
                   </button>
-                )}
-              </div>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmRemoveOpen(true)}
+                    aria-label="Hapus dari Target Saya"
+                    title="Hapus dari Target Saya"
+                    className="h-10 w-10 rounded-[10px] border border-[#D5E5E8] flex items-center justify-center text-[#516166] hover:border-[#B91C1C] hover:text-[#B91C1C]"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleSetTarget}
+                  className="inline-flex items-center gap-2 h-10 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785] transition-colors tabular-nums"
+                >
+                  <Target className="w-4 h-4" />
+                  <span>Jadikan Target ({targetIds.length}/2)</span>
+                </button>
+              )}
             </div>
           </div>
         </div>
+      </section>
 
-        {/* Bagian 2 (Opsional): Pita Peringatan Gap Terintegrasi (tanpa kartu terpisah) */}
-        {evaluation.gapActions.length > 0 ? (
-          <div className="bg-[#FFFDF5] border-b border-[#BFD5DA] px-5 sm:px-7 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-[#B45309] shrink-0 mt-0.5" strokeWidth={2} />
-              <div>
-                <p className="text-[14px] font-bold text-[#1D1E20]">
-                  {evaluation.gapActions.length} celah syarat terdeteksi
+      {/* BAGIAN 2 (FOKUS UTAMA): KENAPA DIREKOMENDASIKAN — SUDAH CHECK vs MASIH KURANG */}
+      <section className="bg-white border border-[#C8DCE0] rounded-[20px] overflow-hidden">
+        {/* Ringkasan Alasan & Skor */}
+        <div className="p-5 sm:p-6 border-b border-[#D5E5E8] flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="flex items-start sm:items-center gap-4 min-w-0">
+            <MatchScoreRing score={evaluation.score} size="lg" />
+            <div className="space-y-1.5 min-w-0">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                <p className={`text-[12px] font-bold uppercase tracking-[0.07em] ${fitColor}`}>
+                  {fitHeadline}
                 </p>
-                <p className="text-[13px] text-[#516166]">
-                  Tetap bisa dijadikan Target — celah otomatis masuk ke Checklist.
-                </p>
+                <span className="text-[#C8DCE0]" aria-hidden="true">·</span>
+                <span className="text-[12.5px] font-semibold text-[#15803D] tabular-nums">
+                  {metCriteria.length} Terpenuhi
+                </span>
+                {partialCount > 0 ? (
+                  <span className="text-[12.5px] font-semibold text-[#B45309] tabular-nums">
+                    · {partialCount} Perlu Ditingkatkan
+                  </span>
+                ) : null}
+                {unmetCount > 0 ? (
+                  <span className="text-[12.5px] font-semibold text-[#B91C1C] tabular-nums">
+                    · {unmetCount} Belum Memenuhi
+                  </span>
+                ) : null}
               </div>
+              <h2 className="text-[17px] font-bold text-[#180D39] leading-snug">
+                Alasan Kecocokan dengan Profilmu
+              </h2>
+              <p className="text-[13.5px] text-[#516166] leading-relaxed max-w-3xl">
+                {evaluation.reasoning}
+              </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setMentorOpen(true)}
-              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[10px] bg-[#180D39] text-white text-[13px] font-semibold hover:bg-[#29175E] transition-colors shrink-0"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[#5EEAD4]" />
-              <span>Diskusi Strategi Gap</span>
-            </button>
           </div>
-        ) : null}
 
-        {/* Bar Navigasi Cepat Rincian — penanda jelas bahwa ada informasi lengkap di bawah */}
-        <nav
-          aria-label="Lompat ke rincian beasiswa"
-          className="bg-[#F3F9FA] border-b border-[#BFD5DA] px-5 sm:px-7 py-2.5 flex flex-wrap items-center justify-between gap-3 text-[12.5px]"
-        >
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 font-semibold text-[#516166]">
-            <a href="#tentang-beasiswa" className="hover:text-[#2A8E9E] transition-colors">
-              Tentang
-            </a>
-            <a href="#benefit-beasiswa" className="hover:text-[#2A8E9E] transition-colors">
-              Benefit ({scholarship.benefits.length})
-            </a>
-            <a href="#status-kriteria" className="hover:text-[#2A8E9E] transition-colors">
-              Status Kriteria ({evaluation.criteria.length})
-            </a>
-            <a href="#daftar-berkas" className="hover:text-[#2A8E9E] transition-colors">
-              Daftar Berkas ({scholarship.mandatoryChecklist.length})
-            </a>
-          </div>
-          <a
-            href="#rincian-beasiswa"
-            className="inline-flex items-center gap-1 font-bold text-[#2A8E9E] hover:underline shrink-0"
+          <Link
+            href="/profil"
+            className="text-[13px] font-semibold text-[#2A8E9E] hover:underline shrink-0 self-start md:self-center"
           >
-            <span>Lihat Rincian</span>
-            <ChevronDown className="w-3.5 h-3.5" strokeWidth={2.2} />
-          </a>
-        </nav>
+            Perbarui Profil &rarr;
+          </Link>
+        </div>
 
-        {/* Bagian 3: Konten Dokumen Utuh 2 Kolom dengan Garis Pemisah Jelas */}
-        <div
-          id="rincian-beasiswa"
-          className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 lg:divide-x divide-[#BFD5DA]"
-        >
-          {/* Kolom Kiri: Tentang, Benefit, Nilai Inti */}
-          <div className="lg:col-span-7 p-5 sm:p-7 lg:p-8 divide-y divide-[#BFD5DA]">
-            <section id="tentang-beasiswa" className="scroll-mt-24 pb-7 space-y-2.5">
-              <h2 className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
-                Tentang Beasiswa
-              </h2>
-              <p className="text-[14.5px] text-[#1D1E20] leading-[1.7]">{scholarship.about}</p>
-            </section>
+        {/* 2 Kolom Kontras Langsung: Sudah Terpenuhi (✓) vs Masih Kurang (⚠/✕) */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 lg:divide-x divide-[#D5E5E8]">
+          {/* Kolom Kiri: Yang Sudah Check / Aman */}
+          <div className="p-5 sm:p-6 space-y-3.5">
+            <div className="inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.07em] text-[#15803D]">
+              <CheckCircle2 className="w-4 h-4" strokeWidth={2.2} />
+              <span>Sudah Memenuhi ({metCriteria.length})</span>
+            </div>
 
-            <section id="benefit-beasiswa" className="scroll-mt-24 py-7 space-y-3.5">
-              <h2 className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
-                Benefit Beasiswa
-              </h2>
-              <ul className="space-y-3">
-                {scholarship.benefits.map((b) => (
-                  <li key={b} className="flex items-start gap-2.5 text-[14.5px] text-[#1D1E20] leading-relaxed">
-                    <CheckCircle2 className="w-4 h-4 text-[#2A8E9E] shrink-0 mt-1" strokeWidth={2} />
-                    <span>{b}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <section id="nilai-inti" className="scroll-mt-24 pt-7 space-y-4">
-              <div>
-                <h2 className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
-                  Nilai Inti (Core Values)
-                </h2>
-                <p className="text-[13px] text-[#516166] mt-0.5">
-                  Acuan penilaian CV, Motivation Letter, dan wawancara.
-                </p>
-              </div>
-              <ol className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 pt-1">
-                {scholarship.coreValues.map((val, idx) => (
+            {metCriteria.length === 0 ? (
+              <p className="text-[13.5px] text-[#516166] py-2">
+                Belum ada syarat utama yang terpenuhi penuh dari profil saat ini.
+              </p>
+            ) : (
+              <ul className="space-y-2.5">
+                {metCriteria.map((c) => (
                   <li
-                    key={val}
-                    className="flex items-start gap-3 pb-3 border-b border-[#D5E5E8] text-[14px] text-[#1D1E20]"
+                    key={c.id}
+                    className="p-3.5 rounded-[12px] bg-[#F3FAF6] border border-[#15803D]/20 flex items-start gap-2.5"
                   >
-                    <span className="text-[13px] font-bold text-[#2A8E9E] tabular-nums shrink-0 mt-0.5">
-                      0{idx + 1}
-                    </span>
-                    <span className="font-semibold leading-snug">{val}</span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          </div>
-
-          {/* Kolom Kanan: Rincian Kriteria & Daftar Berkas */}
-          <div className="lg:col-span-5 p-5 sm:p-7 lg:p-8 bg-[#FAFDFE] border-t lg:border-t-0 border-[#BFD5DA] divide-y divide-[#BFD5DA]">
-            <section id="status-kriteria" className="scroll-mt-24 pb-7 space-y-4">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
-                  Rincian Status Kriteria
-                </h2>
-                <Link href="/profil" className="text-[12.5px] font-semibold text-[#2A8E9E] hover:underline">
-                  Perbarui Profil
-                </Link>
-              </div>
-              <div className="space-y-4 pt-1">
-                {evaluation.criteria.map((c) => (
-                  <CriteriaStatusItem key={c.id} criterion={c} />
-                ))}
-              </div>
-            </section>
-
-            <section id="daftar-berkas" className="scroll-mt-24 pt-7 space-y-4">
-              <h2 className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
-                Daftar Berkas Utama
-              </h2>
-              <ol className="divide-y divide-[#D5E5E8]">
-                {scholarship.mandatoryChecklist.map((doc, idx) => (
-                  <li key={doc.id} className="py-3.5 first:pt-0 last:pb-0 flex items-start gap-3">
-                    <span className="text-[12.5px] font-bold text-[#708186] tabular-nums mt-0.5 shrink-0">
-                      {idx + 1}.
-                    </span>
-                    <div>
-                      <p className="text-[14px] font-semibold text-[#1D1E20]">{doc.label}</p>
-                      <p className="text-[12.5px] text-[#516166] mt-0.5 leading-relaxed">{doc.detail}</p>
+                    <CheckCircle2
+                      className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5"
+                      strokeWidth={2.2}
+                    />
+                    <div className="min-w-0">
+                      <p className="text-[13.5px] font-bold text-[#180D39] leading-snug">
+                        {c.label}
+                      </p>
+                      <p className="text-[12.5px] text-[#516166] mt-0.5 leading-snug">
+                        {c.explanation}
+                      </p>
                     </div>
                   </li>
                 ))}
-              </ol>
-            </section>
+              </ul>
+            )}
           </div>
+
+          {/* Kolom Kanan: Yang Masih Kurang / Perlu Dikejar */}
+          <div className="p-5 sm:p-6 bg-[#FAFDFE] border-t lg:border-t-0 border-[#D5E5E8] flex flex-col justify-between gap-4">
+            <div className="space-y-3.5">
+              <div className="inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.07em] text-[#B45309]">
+                <AlertTriangle className="w-4 h-4" strokeWidth={2.2} />
+                <span>Masih Kurang / Perlu Ditingkatkan ({missingCriteria.length})</span>
+              </div>
+
+              {missingCriteria.length === 0 ? (
+                <div className="p-4 rounded-[12px] bg-[#F3FAF6] border border-[#15803D]/25 text-[13.5px] text-[#15803D] font-semibold">
+                  Semua syarat profil sudah terpenuhi. Fokuskan persiapan ke CV, Motivation Letter, dan wawancara.
+                </div>
+              ) : (
+                <ul className="space-y-2.5">
+                  {missingCriteria.map((c) => {
+                    const isUnmet = c.status === 'UNMET';
+                    const isUnknown = c.status === 'UNKNOWN';
+                    const Icon = isUnmet ? XCircle : isUnknown ? HelpCircle : AlertTriangle;
+                    const boxCls = isUnmet
+                      ? 'bg-[#FEF2F2] border-[#B91C1C]/25'
+                      : isUnknown
+                      ? 'bg-white border-[#CBD5E1]'
+                      : 'bg-[#FFFBEB] border-[#F59E0B]/35';
+                    const accentCls = isUnmet
+                      ? 'text-[#B91C1C]'
+                      : isUnknown
+                      ? 'text-[#64748B]'
+                      : 'text-[#B45309]';
+                    const statusLabel = isUnmet
+                      ? 'Belum Memenuhi'
+                      : isUnknown
+                      ? 'Belum Diisi'
+                      : 'Perlu Ditingkatkan';
+
+                    return (
+                      <li
+                        key={c.id}
+                        className={`p-3.5 rounded-[12px] border flex items-start gap-2.5 ${boxCls}`}
+                      >
+                        <Icon className={`w-4 h-4 shrink-0 mt-0.5 ${accentCls}`} strokeWidth={2.2} />
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="flex flex-wrap items-center gap-x-2">
+                            <p className="text-[13.5px] font-bold text-[#180D39] leading-snug">
+                              {c.label}
+                            </p>
+                            <span className={`text-[11.5px] font-bold ${accentCls}`}>
+                              · {statusLabel}
+                            </span>
+                          </div>
+                          <p className="text-[12.5px] text-[#516166] leading-snug">
+                            {c.explanation}
+                          </p>
+                          {c.gapAction ? (
+                            <p className="text-[12px] font-semibold text-[#180D39] pt-1">
+                              Saran: <span className="font-normal text-[#516166]">{c.gapAction}</span>
+                            </p>
+                          ) : null}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+
+            {missingCriteria.length > 0 ? (
+              <div className="pt-3 border-t border-[#E9F3F4] flex flex-wrap items-center justify-between gap-3">
+                <p className="text-[12.5px] text-[#516166]">
+                  Celah otomatis masuk ke Checklist saat dijadikan Target.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setMentorOpen(true)}
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[10px] bg-[#180D39] text-white text-[12.5px] font-semibold hover:bg-[#29175E] transition-colors shrink-0"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-[#5EEAD4]" />
+                  <span>Tanya Strategi AI Mentor</span>
+                </button>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </section>
+
+      {/* BAGIAN 3: INFORMASI PROGRAM (Ringkas 2 Kolom) */}
+      <article className="bg-white border border-[#C8DCE0] rounded-[20px] overflow-hidden grid grid-cols-1 lg:grid-cols-12 lg:divide-x divide-[#D5E5E8]">
+        {/* Kolom Kiri: Tentang, Benefit, Nilai Inti */}
+        <div className="lg:col-span-7 p-5 sm:p-6 divide-y divide-[#E9F3F4]">
+          <section className="pb-5 space-y-2">
+            <h2 className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
+              Tentang Program
+            </h2>
+            <p className="text-[14px] text-[#1D1E20] leading-[1.65]">{scholarship.about}</p>
+          </section>
+
+          <section className="py-5 space-y-3">
+            <h2 className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
+              Benefit Utama
+            </h2>
+            <ul className="space-y-2">
+              {scholarship.benefits.map((b) => (
+                <li key={b} className="flex items-start gap-2.5 text-[13.5px] text-[#1D1E20] leading-snug">
+                  <CheckCircle2 className="w-4 h-4 text-[#2A8E9E] shrink-0 mt-0.5" strokeWidth={2} />
+                  <span>{b}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="pt-5 space-y-3">
+            <h2 className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
+              Nilai Inti (Acuan CV, Esai &amp; Wawancara)
+            </h2>
+            <ol className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
+              {scholarship.coreValues.map((val, idx) => (
+                <li
+                  key={val}
+                  className="flex items-start gap-2.5 pb-2 border-b border-[#E9F3F4] text-[13.5px] text-[#1D1E20]"
+                >
+                  <span className="text-[12px] font-bold text-[#2A8E9E] tabular-nums shrink-0 mt-0.5">
+                    0{idx + 1}
+                  </span>
+                  <span className="font-semibold leading-snug">{val}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+
+        {/* Kolom Kanan: Daftar Berkas Wajib */}
+        <div className="lg:col-span-5 p-5 sm:p-6 bg-[#FAFDFE] border-t lg:border-t-0 border-[#D5E5E8] space-y-3.5">
+          <h2 className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
+            Daftar Berkas Wajib ({scholarship.mandatoryChecklist.length})
+          </h2>
+          <ol className="divide-y divide-[#E9F3F4]">
+            {scholarship.mandatoryChecklist.map((doc, idx) => (
+              <li key={doc.id} className="py-3 first:pt-0 last:pb-0 flex items-start gap-2.5">
+                <span className="text-[12px] font-bold text-[#708186] tabular-nums mt-0.5 shrink-0">
+                  {idx + 1}.
+                </span>
+                <div>
+                  <p className="text-[13.5px] font-semibold text-[#1D1E20] leading-snug">{doc.label}</p>
+                  <p className="text-[12.5px] text-[#516166] mt-0.5 leading-snug">{doc.detail}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </article>
 

@@ -144,23 +144,25 @@ export default function TargetChecklistView({ slug }: { slug: string }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <TargetWorkspaceHeader scholarship={scholarship} activeTab="checklist" />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Kolom Kiri: Analisis Gap & Checklist Administrasi */}
-        <div id="checklist-persyaratan" className="scroll-mt-24 lg:col-span-7 space-y-6">
+        <div id="checklist-persyaratan" className="scroll-mt-24 lg:col-span-7 space-y-4">
           {/* Analisis Gap Otomatis */}
           {gapItems.length > 0 ? (
-            <section className="bg-white border border-[#D5E5E8] border-l-4 border-l-[#B45309] rounded-[20px] p-5 sm:p-6 space-y-3.5">
-              <div className="flex items-center gap-2">
-                <AlertTriangle className="w-4.5 h-4.5 text-[#B45309] shrink-0" strokeWidth={2} />
-                <p className="text-[12px] font-bold uppercase tracking-[0.07em] text-[#B45309]">
-                  Prioritas Gap Profil ({gapItems.length})
-                </p>
+            <section className="bg-white border border-[#C8DCE0] border-l-4 border-l-[#B45309] rounded-[18px] p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="inline-flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-[#B45309] shrink-0" strokeWidth={2.2} />
+                  <p className="text-[12px] font-bold uppercase tracking-[0.07em] text-[#B45309]">
+                    Prioritas Celah Profil ({gapItems.length})
+                  </p>
+                </div>
               </div>
 
-              <ul className="space-y-2.5">
+              <ul className="space-y-2">
                 {gapItems.map((item) => {
                   const checked = ws?.checkedItemIds.includes(item.id) ?? false;
                   return (
@@ -168,26 +170,26 @@ export default function TargetChecklistView({ slug }: { slug: string }) {
                       <button
                         type="button"
                         onClick={() => toggleChecklistItem(scholarship.id, item.id)}
-                        className={`w-full text-left p-4 rounded-[14px] border flex items-start gap-3 transition-colors ${
+                        className={`w-full text-left p-3.5 rounded-[12px] border flex items-start gap-3 transition-colors ${
                           checked
-                            ? 'bg-[#F3F9FA] border-[#2A8E9E]/40'
+                            ? 'bg-[#F3FAF6] border-[#15803D]/30'
                             : 'bg-white border-[#D5E5E8] hover:border-[#2A8E9E]'
                         }`}
                       >
                         {checked ? (
-                          <CheckSquare className="w-5 h-5 text-[#2A8E9E] shrink-0 mt-0.5" strokeWidth={2} />
+                          <CheckSquare className="w-4.5 h-4.5 text-[#15803D] shrink-0 mt-0.5" strokeWidth={2.2} />
                         ) : (
-                          <Square className="w-5 h-5 text-[#708186] shrink-0 mt-0.5" strokeWidth={1.75} />
+                          <Square className="w-4.5 h-4.5 text-[#708186] shrink-0 mt-0.5" strokeWidth={1.75} />
                         )}
-                        <div>
+                        <div className="min-w-0">
                           <p
-                            className={`text-[14px] font-semibold ${
+                            className={`text-[13.5px] font-semibold leading-snug ${
                               checked ? 'line-through text-[#516166]' : 'text-[#1D1E20]'
                             }`}
                           >
                             {item.label}
                           </p>
-                          <p className="text-[12.5px] text-[#516166] mt-0.5">{item.detail}</p>
+                          <p className="text-[12px] text-[#516166] mt-0.5 leading-snug">{item.detail}</p>
                         </div>
                       </button>
                     </li>
@@ -198,34 +200,34 @@ export default function TargetChecklistView({ slug }: { slug: string }) {
           ) : null}
 
           {/* Checklist Administrasi Wajib */}
-          <section className="bg-white border border-[#D5E5E8] rounded-[20px] p-5 sm:p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="text-[12px] font-bold uppercase tracking-[0.07em] text-[#2A8E9E]">
-                  Checklist Persyaratan
+          <section className="bg-white border border-[#C8DCE0] rounded-[18px] p-5 space-y-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E9F3F4]">
+              <div className="flex items-baseline gap-2.5">
+                <p className="text-[12px] font-bold uppercase tracking-[0.07em] text-[#180D39]">
+                  Checklist Berkas
                 </p>
-                <p className="text-[13px] text-[#516166] tabular-nums mt-0.5">
-                  {progress.checklistCount}/{progress.checklistTotal} item selesai
-                </p>
+                <span className="text-[12.5px] font-semibold text-[#2A8E9E] tabular-nums">
+                  {progress.checklistCount}/{progress.checklistTotal} selesai
+                </span>
               </div>
 
               {!progress.checklistDone ? (
                 <button
                   type="button"
                   onClick={() => checkAllChecklistItems(scholarship.id, allIds)}
-                  className="h-9 px-3.5 rounded-[10px] border border-[#2A8E9E] text-[#2A8E9E] text-[12.5px] font-semibold hover:bg-[#2A8E9E] hover:text-white transition-colors"
+                  className="h-8 px-3 rounded-[9px] border border-[#2A8E9E] text-[#2A8E9E] text-[12px] font-semibold hover:bg-[#2A8E9E] hover:text-white transition-colors"
                 >
                   Tandai Semua Selesai
                 </button>
               ) : (
-                <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#15803D]">
+                <span className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-[#15803D]">
                   <CheckCircle2 className="w-4 h-4" strokeWidth={2.2} />
-                  <span>Selesai</span>
+                  <span>Tuntas</span>
                 </span>
               )}
             </div>
 
-            <ul className="space-y-2.5">
+            <ul className="space-y-2">
               {adminItems.map((item) => {
                 const checked = ws?.checkedItemIds.includes(item.id) ?? false;
                 return (
@@ -233,74 +235,57 @@ export default function TargetChecklistView({ slug }: { slug: string }) {
                     <button
                       type="button"
                       onClick={() => toggleChecklistItem(scholarship.id, item.id)}
-                      className={`w-full text-left p-4 rounded-[14px] border flex items-start gap-3 transition-colors ${
+                      className={`w-full text-left p-3.5 rounded-[12px] border flex items-start gap-3 transition-colors ${
                         checked
-                          ? 'bg-[#F3F9FA] border-[#2A8E9E]/40'
+                          ? 'bg-[#F3FAF6] border-[#15803D]/30'
                           : 'bg-white border-[#D5E5E8] hover:border-[#2A8E9E]'
                       }`}
                     >
                       {checked ? (
-                        <CheckSquare className="w-5 h-5 text-[#2A8E9E] shrink-0 mt-0.5" strokeWidth={2} />
+                        <CheckSquare className="w-4.5 h-4.5 text-[#15803D] shrink-0 mt-0.5" strokeWidth={2.2} />
                       ) : (
-                        <Square className="w-5 h-5 text-[#708186] shrink-0 mt-0.5" strokeWidth={1.75} />
+                        <Square className="w-4.5 h-4.5 text-[#708186] shrink-0 mt-0.5" strokeWidth={1.75} />
                       )}
-                      <div>
+                      <div className="min-w-0">
                         <p
-                          className={`text-[14px] font-semibold ${
+                          className={`text-[13.5px] font-semibold leading-snug ${
                             checked ? 'line-through text-[#516166]' : 'text-[#1D1E20]'
                           }`}
                         >
                           {item.label}
                         </p>
-                        <p className="text-[12.5px] text-[#516166] mt-0.5">{item.detail}</p>
+                        <p className="text-[12px] text-[#516166] mt-0.5 leading-snug">{item.detail}</p>
                       </div>
                     </button>
                   </li>
                 );
               })}
             </ul>
-
-            {progress.checklistDone ? (
-              <div className="pt-4 border-t border-[#E9F3F4] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-[#15803D]">
-                  <CheckCircle2 className="w-4.5 h-4.5 shrink-0" strokeWidth={2.2} />
-                  <p className="text-[13.5px] font-semibold">
-                    Checklist tuntas! Lanjut cek kesiapan CV ATS milikmu.
-                  </p>
-                </div>
-                <Link
-                  href={`/target/${scholarship.slug}/cv-review`}
-                  className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785] transition-colors shrink-0"
-                >
-                  <span>Lanjut ke CV ATS Review</span>
-                  <ArrowRight className="w-4 h-4" strokeWidth={2} />
-                </Link>
-              </div>
-            ) : null}
           </section>
         </div>
 
         {/* Kolom Kanan: TIMELINE VERTIKAL BERJALUR & BERNODE (tersinkron dengan progres nyata) */}
-        <aside className="lg:col-span-5 bg-white border border-[#D5E5E8] rounded-[20px] p-6 sm:p-7 space-y-5">
-          <div className="pb-4 border-b border-[#E9F3F4] space-y-3">
-            <div className="flex items-start gap-3">
-              <CalendarClock className="w-5 h-5 text-[#2A8E9E] shrink-0 mt-0.5" strokeWidth={2} />
-              <div>
-                <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
-                  Timeline Persiapan Mundur
-                </p>
-                <p className="text-[13.5px] text-[#516166] tabular-nums mt-0.5">
-                  Tenggat {formatIndonesianDate(scholarship.deadline)} ·{' '}
-                  <strong className={remaining.isUrgent ? 'text-[#B45309]' : 'text-[#1D1E20]'}>
-                    {remaining.text}
-                  </strong>
+        <aside className="lg:col-span-5 bg-white border border-[#C8DCE0] rounded-[18px] p-5 space-y-4">
+          <div className="pb-3.5 border-b border-[#E9F3F4] space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-2">
+                <CalendarClock className="w-4 h-4 text-[#2A8E9E] shrink-0" strokeWidth={2} />
+                <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#180D39]">
+                  Timeline Mundur
                 </p>
               </div>
+              <span
+                className={`text-[12px] font-bold tabular-nums ${
+                  remaining.isUrgent ? 'text-[#B45309]' : 'text-[#516166]'
+                }`}
+              >
+                {remaining.text}
+              </span>
             </div>
 
             {overdueUnfinishedCount > 0 ? (
-              <p className="text-[12.5px] text-[#92400E] bg-[#FFFBEB] border border-[#F59E0B]/40 rounded-[10px] px-3 py-2 leading-snug">
-                <strong>{overdueUnfinishedCount} jadwal terlewat</strong> belum tuntas — tetap bisa langsung kamu kejar sebelum tenggat akhir.
+              <p className="text-[12px] text-[#92400E] bg-[#FFFBEB] border border-[#F59E0B]/40 rounded-[9px] px-3 py-2 leading-snug">
+                <strong>{overdueUnfinishedCount} jadwal terlewat</strong> belum tuntas — tetap bisa dikejar sebelum tenggat.
               </p>
             ) : null}
           </div>

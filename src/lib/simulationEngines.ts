@@ -7,6 +7,71 @@ import {
 } from '@/types/beasiswaku';
 import { getTodayIso } from '@/lib/dateUtils';
 
+export function buildInitialCvDraft(
+  scholarship: Scholarship,
+  profile: StudentProfile
+): string {
+  const name = profile.fullName?.trim() || 'Raka Pratama';
+  const emailSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '') || 'mahasiswa';
+  const university = profile.university?.trim() || 'Universitas Gadjah Mada';
+  const major = profile.major?.trim() || 'Teknik Informatika';
+  const gpaText = profile.gpa !== null ? profile.gpa.toFixed(2) : '3.38';
+  const orgRole = profile.organizations[0]?.role || 'Staf Divisi Acara';
+  const orgName = profile.organizations[0]?.orgName || 'Himpunan Mahasiswa Jurusan';
+  const achTitle = profile.achievements[0]?.title || 'Finalis Lomba Karya Tulis Ilmiah Fakultas';
+  const volText =
+    profile.volunteeringSummary?.trim() ||
+    'Panitia bakti sosial jurusan bersama mahasiswa baru di sekitar kampus.';
+
+  return `NAMA: ${name}
+Email: ${emailSlug}@mail.ac.id · Indonesia
+
+RINGKASAN DIRI
+Mahasiswa aktif S1 jurusan ${major} semester ${profile.semester} di ${university} yang memiliki semangat belajar tinggi, mampu bekerja sama dalam tim, dan tertarik mengikuti program ${scholarship.name} untuk mengembangkan potensi diri.
+
+PENDIDIKAN
+${university} — S1 ${major} (2024 - Sekarang)
+- IPK Sementara: ${gpaText} / 4.00
+- Aktif mengikuti perkuliahan reguler serta praktikum wajib jurusan.
+
+PENGALAMAN ORGANISASI & KEPANITIAAN
+${orgRole} — ${orgName} (2025 - Sekarang)
+- Membantu menyusun susunan acara untuk kegiatan seminar rutin dan pertemuan jurusan.
+- Mengikuti rapat mingguan bersama pengurus lain serta bertugas menyiapkan kebutuhan teknis saat hari pelaksanaan.
+- Membantu koordinasi peserta dan mendokumentasikan jalannya kegiatan organisasi.
+
+Panitia Kegiatan Kampus — Pengenalan Mahasiswa Baru (2024)
+- Bertugas di divisi operasional untuk membantu mengatur jadwal dan kebutuhan panitia selama acara berlangsung.
+- Bekerja sama dengan beberapa divisi lain agar seluruh rangkaian kegiatan dapat berjalan dengan lancar.
+
+AKTIVITAS SOSIAL & PRESTASI
+- ${achTitle} (2025): Mengerjakan makalah kelompok bersama teman satu angkatan untuk kompetisi tingkat fakultas.
+- Kegiatan Sosial: ${volText}
+
+KEAHLIAN
+Microsoft Word, PowerPoint, Google Docs, Canva, Kerja Tim, Manajemen Waktu, Komunikasi.`;
+}
+
+export function buildInitialMotletDraft(
+  scholarship: Scholarship,
+  profile: StudentProfile
+): string {
+  const name = profile.fullName?.trim() || 'Raka Pratama';
+  const university = profile.university?.trim() || 'Universitas Gadjah Mada';
+  const major = profile.major?.trim() || 'Teknik Informatika';
+  const gpaText = profile.gpa !== null ? profile.gpa.toFixed(2) : '3.38';
+  const orgRole = profile.organizations[0]?.role || 'Staf Divisi Acara';
+  const orgName = profile.organizations[0]?.orgName || 'Himpunan Mahasiswa';
+
+  return `Kepada Tim Seleksi ${scholarship.name},
+
+Perkenalkan, saya ${name}, mahasiswa S1 semester ${profile.semester} program studi ${major} di ${university} dengan IPK ${gpaText}. Saya sangat tertarik untuk mendaftar ${scholarship.name} karena program ini sangat terkenal, bergengsi, dan banyak membantu mahasiswa di Indonesia. Bagi saya, mendapatkan bantuan pendidikan dan pengembangan diri dari program ini akan sangat meringankan biaya kuliah sekaligus menambah pengalaman baru yang bermanfaat bagi masa depan saya.
+
+Selama menjalani masa kuliah, saya berusaha membagi waktu antara kegiatan akademik dan kegiatan di luar kelas. Saat ini saya ikut aktif sebagai ${orgRole} di ${orgName}, di mana saya banyak membantu berbagai kegiatan jurusan serta belajar bekerja sama dengan teman-teman pengurus lainnya. Selain itu, saya juga pernah mengikuti kegiatan kepanitiaan kampus dan kegiatan sosial jurusan yang membuat saya lebih memahami pentingnya komunikasi serta tanggung jawab dalam organisasi.
+
+Saya menyadari bahwa perjalanan saya sebagai mahasiswa masih panjang dan masih banyak hal yang perlu saya tingkatkan. Apabila diberikan kesempatan untuk menjadi penerima ${scholarship.name}, saya berjanji akan belajar lebih rajin, menjaga prestasi akademik dengan baik, serta mengikuti seluruh rangkaian kegiatan pembinaan yang diselenggarakan oleh pihak penyelenggara. Besar harapan saya agar dapat diterima pada program ini. Terima kasih atas waktu dan perhatian Bapak/Ibu.`;
+}
+
 export function evaluateCvDraft(
   draft: string,
   scholarship: Scholarship,
@@ -16,28 +81,45 @@ export function evaluateCvDraft(
   const words = clean ? clean.split(/\s+/).length : 0;
   const lower = clean.toLowerCase();
 
-  // 1. Keterbacaan ATS & Struktur
+  // 1. Keterbacaan ATS & Struktur + Kata Kerja Aktif
   const hasSections =
     /(pengalaman|experience|organisasi|prestasi|achievement|pendidikan|education|riset|research)/i.test(clean);
   const hasBullets = /(^|\n)\s*[-•]/m.test(clean);
-  const atsScore = Math.min(
-    96,
-    Math.round(
-      (words >= 95 ? 45 : Math.min(40, (words / 95) * 45)) +
-        (hasSections ? 28 : 10) +
-        (hasBullets ? 20 : 6)
-    )
-  );
+  const passiveHits = (
+    clean.match(/\b(membantu|mengikuti|bertugas|mengerjakan|berusaha|ikut aktif)\b/gi) || []
+  ).length;
+  const activeHits = (
+    clean.match(
+      /\b(memimpin|merancang|menginisiasi|mengelola|meningkatkan|mengembangkan|mengoordinasikan|menggerakkan|menyusun|membangun|menghimpun|mendampingi|mengajar|menganalisis|meneliti|led|designed|built|developed|managed|initiated|coordinated|organized|researched|published|mentored|created|launched|implemented|achieved)\b/gi
+    ) || []
+  ).length;
 
-  // 2. Kuantifikasi Dampak (angka, %, jumlah orang/proyek)
-  const metricMatches = clean.match(/\b\d+(\.\d+)?(%|\+| orang| siswa| mahasiswa| peserta| desa| umkm| anggota| pengurus| keluarga| bibit| bulan| tahun| paper| proyek| divisi| kampus)?\b/gi) || [];
-  const uniqueMetrics = new Set(metricMatches.map((m) => m.toLowerCase())).size;
-  const impactScore = Math.min(95, Math.round(32 + Math.min(uniqueMetrics, 9) * 7));
+  const atsBase =
+    (words >= 95 ? 42 : Math.min(36, (words / 95) * 42)) +
+    (hasSections ? 25 : 8) +
+    (hasBullets ? 18 : 6) +
+    (activeHits >= 2 ? 14 : activeHits >= 1 ? 8 : 0) -
+    Math.min(18, passiveHits * 4);
+  const atsScore = Math.min(96, Math.max(42, Math.round(atsBase)));
 
-  // 3. Kesesuaian Nilai Beasiswa (Core Values)
+  // 2. Kuantifikasi Dampak (abaikan tahun 2020-2029, skala IPK 4.00, dan angka IPK/semester dasar)
+  const strippedForMetrics = clean
+    .replace(/\b20\d{2}\b/g, '')
+    .replace(/\b[0-4]\.\d{2}\b/g, '')
+    .replace(/semester\s*\d+/gi, '')
+    .replace(/S1\b/gi, '');
+  const metricMatches =
+    strippedForMetrics.match(
+      /\b\d+(\.\d+)?(%|\+|x|\s*(orang|siswa|mahasiswa|peserta|desa|umkm|anggota|pengurus|keluarga|bibit|bulan|tahun|paper|proyek|divisi|kampus|universitas|sekolah|modul|juta|ribu|kegiatan|program|tim|relawan|students|volunteers|projects|participants|months|villages|schools|teams|papers))?/gi
+    ) || [];
+  const meaningfulMetrics = metricMatches.filter((m) => /\d/.test(m.trim()));
+  const uniqueMetrics = new Set(meaningfulMetrics.map((m) => m.trim().toLowerCase())).size;
+  const impactScore = Math.min(95, Math.round(38 + Math.min(uniqueMetrics, 6) * 9.5));
+
+  // 3. Kesesuaian Nilai Beasiswa (Core Values — bilingual ID & EN)
   const valueKeywords = [
     ...scholarship.coreValues.join(' ').toLowerCase().split(/[\s,/()-]+/),
-    scholarship.name.toLowerCase().split(' ')[0],
+    ...scholarship.name.toLowerCase().split(/[\s,/()-]+/),
     'dampak',
     'impact',
     'memimpin',
@@ -51,58 +133,91 @@ export function evaluateCvDraft(
     'riset',
     'research',
     'literasi',
+    'literacy',
     'diplomasi',
     'diplomacy',
     'keberlanjutan',
     'sustainab',
-  ].filter((w) => w.length >= 4);
+    'pemberdayaan',
+    'empower',
+    'integritas',
+    'integrity',
+    'inklusi',
+    'cross-cultural',
+    'exchange',
+    'global',
+    'civic',
+    'academic',
+    'korea',
+    'asean',
+    'social',
+    'sosial',
+    'lingkungan',
+    'environment',
+    'ekonomi',
+    'mentoring',
+    'volunt',
+    'relawan',
+  ].filter((w) => w.length >= 4 && !['yang', 'untuk', 'dengan', 'dari', 'pada', 'atau', 'beasiswa', 'program', 'scholarship'].includes(w));
 
   const matchedValues = Array.from(new Set(valueKeywords.filter((kw) => lower.includes(kw))));
-  const valuesScore = Math.min(96, Math.round(35 + Math.min(matchedValues.length, 8) * 7.5));
+  const valuesScore = Math.min(96, Math.round(38 + Math.min(matchedValues.length, 6) * 9.5));
 
-  const overall = Math.round(atsScore * 0.35 + impactScore * 0.35 + valuesScore * 0.3);
+  const overall = Math.round(atsScore * 0.34 + impactScore * 0.34 + valuesScore * 0.32);
   const passed = overall >= 80;
 
   const strengths: string[] = [];
   if (hasSections && hasBullets) {
-    strengths.push('Struktur CV sudah mudah dipindai mesin ATS dengan pembagian seksi dan poin pencapaian.');
+    strengths.push('Format 1 kolom ATS dan pembagian seksi sudah rapi dan mudah dipindai.');
   }
-  if (uniqueMetrics >= 5) {
-    strengths.push('Pencapaian dilengkapi angka kuantitatif yang membuktikan skala dampak secara objektif.');
+  if (uniqueMetrics >= 4) {
+    strengths.push('Pencapaian dilengkapi angka dampak terukur sehingga langsung meyakinkan penilai.');
   }
   if (matchedValues.length >= 4) {
-    strengths.push(`Narasi pengalaman sudah selaras dengan nilai inti ${scholarship.name} (${scholarship.coreValues[0]}).`);
+    strengths.push(`Narasi pengalaman selaras dengan nilai inti ${scholarship.name} (${scholarship.coreValues[0]}).`);
   }
-  if (profile.gpa && clean.includes(profile.gpa.toFixed(2))) {
-    strengths.push(`Mencantumkan capaian akademik IPK ${profile.gpa.toFixed(2)} secara transparan.`);
+  if (activeHits >= 3) {
+    strengths.push('Menggunakan kata kerja aksi aktif yang menonjolkan kontribusi langsung.');
   }
   if (strengths.length === 0) {
-    strengths.push('Identitas dasar mahasiswa S1 sudah tercantum sebagai fondasi awal penyusunan CV.');
+    strengths.push('Identitas akademik dan riwayat kegiatan dasar sudah tercantum lengkap.');
   }
 
   const improvements: Array<{ issue: string; suggestion: string }> = [];
-  if (words < 90) {
+  if (uniqueMetrics < 4) {
     improvements.push({
-      issue: 'Isi CV masih terlalu singkat dan deskriptif umum.',
-      suggestion: `Jabarkan 2–3 pengalaman paling relevan dari profil ${profile.major || 'S1'} dengan pola Aksi + Skala + Hasil.`,
+      issue: 'Belum ada angka dampak terukur di poin pengalaman.',
+      suggestion: 'Tambahkan skala nyata, misal jumlah peserta, anggota tim, atau persentase peningkatan hasil.',
     });
   }
-  if (uniqueMetrics < 5) {
+  if (passiveHits >= 3 || activeHits < 2) {
     improvements.push({
-      issue: 'Minim angka atau indikator dampak terukur.',
-      suggestion: 'Ubah kalimat umum seperti "membantu kegiatan kampus" menjadi "mengoordinasikan 30 relawan untuk 120 peserta hingga menaikkan partisipasi 29%".',
+      issue: 'Terlalu banyak frasa deskriptif umum ("membantu", "mengikuti", "bertugas").',
+      suggestion: 'Ganti awalan poin dengan kata kerja aktif: Memimpin, Merancang, Menginisiasi, atau Mengelola.',
     });
   }
-  if (valuesScore < 78) {
+  if (valuesScore < 82) {
     improvements.push({
-      issue: `Belum cukup menonjolkan kata kunci nilai inti ${scholarship.name}.`,
-      suggestion: `Sisipkan bukti nyata yang berkaitan langsung dengan "${scholarship.coreValues[0]}" dan "${scholarship.coreValues[1] || scholarship.coreValues[0]}".`,
+      issue: `Belum cukup menonjolkan nilai inti ${scholarship.name}.`,
+      suggestion: `Tonjolkan bukti pengalaman terkait "${scholarship.coreValues[0]}" dan "${scholarship.coreValues[1] || scholarship.coreValues[0]}".`,
+    });
+  }
+  if (/(semangat belajar tinggi|mengembangkan potensi diri|mampu bekerja sama dalam tim)/i.test(clean)) {
+    improvements.push({
+      issue: 'Ringkasan diri masih klise dan terlalu umum.',
+      suggestion: `Ganti dengan 2 kalimat fokus keahlian ${profile.major || 'S1'} dan bukti capaian utamamu.`,
+    });
+  }
+  if (words < 95) {
+    improvements.push({
+      issue: 'Uraian pengalaman masih terlalu ringkas.',
+      suggestion: `Jabarkan 2–3 pengalaman ${profile.major || 'S1'} dengan pola Aksi + Skala + Hasil.`,
     });
   }
   if (!hasBullets) {
     improvements.push({
-      issue: 'Format paragraf menyulitkan penilai membaca poin capaian dalam 15 detik.',
-      suggestion: 'Gunakan poin ringkas berawalan kata kerja aktif (Memimpin, Merancang, Menginisiasi, Mengembangkan).',
+      issue: 'Format paragraf sulit dipindai cepat oleh penilai.',
+      suggestion: 'Pecah uraian menjadi 2–3 poin ringkas per pengalaman.',
     });
   }
 
@@ -110,11 +225,11 @@ export function evaluateCvDraft(
     score: overall,
     passed,
     summary: passed
-      ? `CV sudah kuat untuk ${scholarship.name} (${overall}%). Struktur ATS rapi, berdampak terukur, dan selaras nilai penyelenggara.`
-      : `CV masih perlu penajaman (${overall}%). Tingkatkan angka dampak dan keselarasan nilai ${scholarship.name} hingga ≥ 80%.`,
+      ? `CV siap untuk ${scholarship.name} (${overall}%) — rapi, terukur, dan selaras nilai penyelenggara.`
+      : `CV perlu diperbaiki (${overall}%) — tambahkan angka dampak, kata kerja aktif, dan nilai inti beasiswa.`,
     metrics: [
-      { label: 'Keterbacaan Struktur ATS', score: atsScore },
-      { label: 'Kuantifikasi Dampak & Hasil', score: impactScore },
+      { label: 'Struktur ATS & Kata Kerja Aktif', score: atsScore },
+      { label: 'Kuantifikasi Dampak', score: impactScore },
       { label: `Kesesuaian Nilai ${scholarship.name.split(' ')[0]}`, score: valuesScore },
     ],
     strengths,
@@ -133,16 +248,19 @@ export function evaluateMotletDraft(
   const paragraphs = clean.split(/\n\s*\n/).filter((p) => p.trim().length > 20);
   const lower = clean.toLowerCase();
 
-  // 1. Struktur Naratif (Hook -> Bukti -> Rencana Kontribusi)
-  const structureScore = Math.min(
-    96,
-    Math.round(
-      (paragraphs.length >= 3 ? 45 : paragraphs.length * 16) +
-        (words >= 140 ? 48 : Math.min(44, (words / 140) * 48))
-    )
-  );
+  const hasCliche =
+    /(sangat terkenal|sangat bagus|belajar lebih rajin|belajar dengan rajin|menambah pengalaman baru|meringankan biaya kuliah)/i.test(
+      clean
+    );
 
-  // 2. Keselarasan Core Values Beasiswa
+  // 1. Struktur Naratif & Kekuatan Pembuka
+  const structureBase =
+    (paragraphs.length >= 3 ? 48 : paragraphs.length * 16) +
+    (words >= 120 ? 44 : Math.min(40, (words / 120) * 44)) -
+    (hasCliche ? 22 : 0);
+  const structureScore = Math.min(96, Math.max(44, Math.round(structureBase)));
+
+  // 2. Keselarasan Core Values Beasiswa (bilingual ID & EN)
   const targetNameWords = scholarship.name.toLowerCase().split(/[\s()]+/).filter((w) => w.length >= 3);
   const mentionsScholarship = targetNameWords.some((w) => lower.includes(w));
   const valueHits = [
@@ -157,70 +275,104 @@ export function evaluateMotletDraft(
     'leadership',
     'budaya',
     'cultural',
+    'culture',
     'inovasi',
     'innovation',
     'keberlanjutan',
     'sustainability',
     'kolaborasi',
     'collaboration',
+    'literasi',
+    'literacy',
+    'pemberdayaan',
+    'integritas',
+    'research',
+    'riset',
+    'global',
+    'exchange',
+    'korea',
+    'asean',
+    'civic',
+    'diplomacy',
+    'diplomasi',
+    'academic',
+    'social',
+    'indonesia',
   ]
-    .filter((w) => w.length >= 4)
+    .filter((w) => w.length >= 4 && !['yang', 'untuk', 'dengan', 'dari', 'pada', 'atau', 'beasiswa', 'program', 'scholarship'].includes(w))
     .filter((kw) => lower.includes(kw));
 
   const uniqueHits = new Set(valueHits).size;
   const valuesScore = Math.min(
     96,
-    Math.round((mentionsScholarship ? 28 : 10) + Math.min(uniqueHits, 9) * 7.5)
+    Math.round((mentionsScholarship ? 28 : 14) + Math.min(uniqueHits, 7) * 9.5)
   );
 
-  // 3. Spesifisitas Bukti & Rencana Pasca-Beasiswa
-  const hasNumbers = (clean.match(/\b\d+/g) || []).length >= 2;
-  const hasFuturePlan = /(berencana|menargetkan|ingin|plan|aim|upon returning|ke depan|pasca|setelah)/i.test(clean);
+  // 3. Spesifisitas Bukti & Rencana Pasca-Beasiswa (abaikan tahun, IPK, semester)
+  const stripped = clean
+    .replace(/\b20\d{2}\b/g, '')
+    .replace(/\b[0-4]\.\d{2}\b/g, '')
+    .replace(/semester\s*\d+/gi, '')
+    .replace(/S1\b/gi, '');
+  const concreteNumbers = (stripped.match(/\b\d+(\.\d+)?%?/g) || []).length;
+  const hasConcreteNumbers = concreteNumbers >= 1;
+  const hasConcretePlan =
+    /(menargetkan|bulan ke depan|berencana|proyek|komunitas binaan|menginisiasi|perluasan|upon returning|return|akan menjalankan|roadmap|target|plan to|aim to|bring back|contribute|apply|implement|build|launch|establish)/i.test(
+      clean
+    );
   const specificityScore = Math.min(
     95,
-    Math.round(35 + (hasNumbers ? 30 : 8) + (hasFuturePlan ? 28 : 8))
+    Math.round(34 + (hasConcreteNumbers ? 32 : 10) + (hasConcretePlan ? 29 : 8))
   );
 
-  const overall = Math.round(structureScore * 0.35 + valuesScore * 0.35 + specificityScore * 0.3);
+  const overall = Math.round(structureScore * 0.34 + valuesScore * 0.33 + specificityScore * 0.33);
   const passed = overall >= 80;
 
   const strengths: string[] = [];
-  if (paragraphs.length >= 3) {
-    strengths.push('Alur esai terstruktur jelas: pembuka pengalaman nyata, bukti rekam jejak, hingga rencana kontribusi.');
+  if (paragraphs.length >= 3 && !hasCliche) {
+    strengths.push('Alur 3 paragraf solid dari pengalaman nyata hingga rencana kontribusi.');
+  } else if (paragraphs.length >= 3) {
+    strengths.push('Panjang esai dan pembagian 3 paragraf sudah sesuai standar motivation letter.');
   }
   if (mentionsScholarship && uniqueHits >= 4) {
-    strengths.push(`Menautkan motivasi secara spesifik pada misi dan nilai ${scholarship.name}.`);
+    strengths.push(`Motivasi tertaut spesifik pada misi dan nilai ${scholarship.name}.`);
   }
-  if (hasNumbers && hasFuturePlan) {
-    strengths.push('Argumen diperkuat bukti konkret terukur serta rencana kontribusi pasca-beasiswa yang jelas.');
+  if (hasConcreteNumbers && hasConcretePlan) {
+    strengths.push('Didukung bukti angka konkret serta rencana kontribusi pasca-beasiswa yang terukur.');
   }
   if (strengths.length === 0) {
-    strengths.push('Niat mendaftar sudah dinyatakan secara langsung dan jujur.');
+    strengths.push('Latar belakang kuliah dan niat mendaftar sudah disampaikan dengan sopan.');
   }
 
   const improvements: Array<{ issue: string; suggestion: string }> = [];
+  if (hasCliche) {
+    improvements.push({
+      issue: 'Pembuka dan penutup masih klise ("sangat terkenal", "belajar lebih rajin").',
+      suggestion: 'Awali langsung dengan 1 cerita masalah nyata yang pernah kamu alami di kampus/masyarakat.',
+    });
+  }
+  if (!hasConcreteNumbers) {
+    improvements.push({
+      issue: 'Cerita pengalaman belum disertai bukti atau skala konkret.',
+      suggestion: `Tambahkan angka nyata dari aktivitas ${profile.major || 'kuliah'} atau organisasimu (jumlah peserta, dampak, atau hasil).`,
+    });
+  }
+  if (valuesScore < 76) {
+    improvements.push({
+      issue: `Kaitan dengan nilai khas ${scholarship.name} masih tipis.`,
+      suggestion: `Hubungkan pengalamanmu ke "${scholarship.coreValues[0]}" dan "${scholarship.coreValues[1] || scholarship.coreValues[0]}".`,
+    });
+  }
+  if (!hasConcretePlan) {
+    improvements.push({
+      issue: 'Belum ada rencana aksi terukur setelah menerima beasiswa.',
+      suggestion: 'Tutup paragraf akhir dengan 1 rencana proyek atau kontribusi spesifik dalam 12 bulan ke depan.',
+    });
+  }
   if (words < 130 || paragraphs.length < 3) {
     improvements.push({
-      issue: 'Esai masih terlalu singkat dan belum membangun narasi 3 bagian yang utuh.',
-      suggestion: 'Bagi esai minimal 3 paragraf: (1) momen pemicu/masalah nyata, (2) bukti aksi dari profilmu, (3) rencana kontribusi bersama beasiswa ini.',
-    });
-  }
-  if (!hasNumbers) {
-    improvements.push({
-      issue: 'Klaim pengalaman masih terasa umum tanpa bukti konkret.',
-      suggestion: `Sertakan skala nyata dari aktivitas ${profile.major || 'kuliah'} atau organisasimu (misal jumlah peserta, desa binaan, atau persentase capaian).`,
-    });
-  }
-  if (valuesScore < 78) {
-    improvements.push({
-      issue: `Keterkaitan dengan nilai khas ${scholarship.name} masih lemah.`,
-      suggestion: `Jelaskan bagaimana program ini melengkapi visimu pada aspek "${scholarship.coreValues[0]}" dan "${scholarship.coreValues[1] || scholarship.coreValues[0]}", bukan sekadar kebutuhan dana.`,
-    });
-  }
-  if (!hasFuturePlan) {
-    improvements.push({
-      issue: 'Belum ada rencana aksi konkret setelah menerima beasiswa.',
-      suggestion: 'Tutup paragraf terakhir dengan 1 proyek atau kontribusi terukur yang akan kamu jalankan dalam 12 bulan ke depan.',
+      issue: 'Struktur esai belum mencapai 3 bagian utuh.',
+      suggestion: 'Susun menjadi 3 paragraf: pemicu masalah, bukti aksi, dan rencana kontribusi.',
     });
   }
 
@@ -228,12 +380,12 @@ export function evaluateMotletDraft(
     score: overall,
     passed,
     summary: passed
-      ? `Motivation letter sudah tajam dan selaras nilai ${scholarship.name} (${overall}%). Memenuhi ambang siap mendaftar.`
-      : `Motivation letter masih generik (${overall}%). Perkuat cerita konkret dan keselarasan nilai penyelenggara hingga ≥ 80%.`,
+      ? `Motivation letter kuat & selaras ${scholarship.name} (${overall}%).`
+      : `Esai masih terlalu umum (${overall}%) — tajamkan cerita konkret, nilai beasiswa, dan rencana kontribusi.`,
     metrics: [
-      { label: 'Struktur Alur & Keterbacaan', score: structureScore },
+      { label: 'Struktur & Kekuatan Pembuka', score: structureScore },
       { label: 'Keselarasan Nilai Beasiswa', score: valuesScore },
-      { label: 'Bukti Konkret & Rencana Kontribusi', score: specificityScore },
+      { label: 'Bukti Konkret & Rencana Aksi', score: specificityScore },
     ],
     strengths,
     improvements,
@@ -258,45 +410,45 @@ export function buildInterviewQuestions(
     {
       id: 'q1-motivation',
       index: 1,
-      topic: 'Motivasi & Keselarasan Nilai',
-      question: `Mengapa kamu memilih ${scholarship.name}, dan bagaimana latar belakangmu di ${major} sejalan dengan nilai "${coreVal1}" dari ${scholarship.provider}?`,
-      sampleAnswer: `Saya memilih ${scholarship.name} karena program ini tidak hanya mendukung studi S1 saya di ${major}, tetapi juga menekankan ${coreVal1.toLowerCase()}. Selama ini saya mempraktikkannya lewat ${orgRole}, di mana saya belajar mengubah pengetahuan akademik menjadi dampak langsung bagi sekitar. Bersama pembinaan ${scholarship.provider}, saya ingin memperluas dampak tersebut secara lebih terstruktur.`,
+      topic: 'Motivasi & Nilai Beasiswa',
+      question: `Mengapa kamu memilih ${scholarship.name}, dan bagaimana latar belakangmu di ${major} sejalan dengan nilai "${coreVal1}"?`,
+      sampleAnswer: `Saya tertarik mendaftar ${scholarship.name} karena ingin berkembang di luar kelas, terutama soal ${coreVal1.toLowerCase()}. Lewat pengalaman sebagai ${orgRole}, saya mulai belajar bekerja bersama teman-teman dan ingin mengasah diri lebih jauh.`,
       expectedKeywords: ['nilai', 'dampak', 'kontribusi', major.toLowerCase().split(' ')[0], scholarship.name.toLowerCase().split(' ')[0]],
     },
     {
       id: 'q2-experience',
       index: 2,
-      topic: 'Pendalaman Profil & Pengalaman',
-      question: `Di profilmu tertulis keterlibatan pada ${orgRole}${profile.hasResearchOrPublication ? ' serta pengalaman riset' : ''}. Ceritakan satu pencapaian yang paling membanggakan beserta ukuran dampaknya.`,
-      sampleAnswer: `Pencapaian yang paling berkesan adalah ketika saya memimpin inisiatif bersama tim lintas anggota untuk menyelesaikan masalah nyata di lingkungan kampus dan masyarakat sekitar. Kami memulai dari pemetaan kebutuhan, membagi target mingguan yang jelas, dan berhasil meningkatkan partisipasi serta hasil program secara terukur lebih dari 25% dalam satu semester.`,
+      topic: 'Pendalaman Pengalaman',
+      question: `Di profilmu tertulis keterlibatan pada ${orgRole}. Ceritakan satu pencapaian yang paling berkesan beserta hasilnya.`,
+      sampleAnswer: `Pengalaman yang paling berkesan adalah saat membantu menyusun acara seminar jurusan bersama tim divisi. Meski sempat kesulitan mencari pembicara dan membagi jadwal kuliah, kami berkoordinasi rutin hingga acara berjalan lancar dan diikuti mahasiswa baru.`,
       expectedKeywords: ['tim', 'hasil', 'dampak', 'berhasil', 'target'],
     },
     {
       id: 'q3-star-challenge',
       index: 3,
-      topic: 'Situasional (STAR Method)',
-      question: `Ceritakan momen ketika proyek atau tim yang kamu jalani mengalami kegagalan atau konflik. Bagaimana kamu menanganinya dan pelajaran apa yang kamu bawa untuk nilai "${coreVal2}"?`,
-      sampleAnswer: `Saat menjalankan program kerja dengan sumber daya terbatas, sempat terjadi perbedaan prioritas antar-divisi yang menghambat jadwal. Saya mengambil inisiatif mengadakan diskusi terbuka untuk menyamakan tujuan utama, membagi ulang peran berdasarkan kekuatan tiap anggota, dan menetapkan evaluasi singkat mingguan. Hasilnya program selesai tepat waktu, dan saya belajar bahwa ${coreVal2.toLowerCase()} dimulai dari kemauan mendengar.`,
+      topic: 'Situasional (STAR)',
+      question: `Ceritakan momen ketika tim yang kamu ikuti mengalami kendala atau beda pendapat. Bagaimana kamu menyelesaikannya?`,
+      sampleAnswer: `Pernah terjadi miskomunikasi jadwal antar-divisi menjelang acara kampus. Saya mengusulkan rapat singkat untuk menyamakan prioritas dan membagi ulang tugas yang tertunda. Akhirnya kegiatan selesai tepat waktu dan saya belajar pentingnya ${coreVal2.toLowerCase()}.`,
       expectedKeywords: ['diskusi', 'solusi', 'belajar', 'tanggung', 'hasil'],
     },
     {
       id: 'q4-contribution',
       index: 4,
-      topic: 'Rencana Kontribusi Pasca-Beasiswa',
-      question: `Jika dinyatakan lolos ${scholarship.name}, kontribusi konkret apa yang akan kamu jalankan dalam 12 bulan ke depan di kampus maupun masyarakat?`,
-      sampleAnswer: `Dalam 12 bulan ke depan saya memiliki dua rencana terukur: pertama, menerapkan pembinaan dan jejaring ${scholarship.name} untuk menginisiasi kelas pendampingan mahasiswa baru di ${major}; kedua, menjalankan proyek pengabdian masyarakat berbasis keilmuan saya dengan target minimal 3 komunitas binaan serta evaluasi dampak setiap kuartal.`,
+      topic: 'Rencana Kontribusi',
+      question: `Jika lolos ${scholarship.name}, kontribusi konkret apa yang ingin kamu jalankan dalam 12 bulan ke depan?`,
+      sampleAnswer: `Ke depannya saya ingin memanfaatkan pembinaan ${scholarship.name} untuk membantu adik tingkat belajar bersama di jurusan, serta lebih aktif mengikuti kegiatan sosial yang bermanfaat bagi lingkungan sekitar.`,
       expectedKeywords: ['rencana', 'bulan', 'komunitas', 'kampus', 'dampak'],
     },
     {
       id: 'q5-gap-readiness',
       index: 5,
-      topic: 'Klarifikasi Kesiapan & Penutup',
+      topic: 'Kesiapan & Penutup',
       question: topGap
-        ? `Kami melihat pada evaluasi profilmu masih ada catatan pada aspek "${topGap.label}". Bagaimana strategimu menutup celah tersebut agar siap bersaing dengan kandidat lain?`
-        : `Banyak kandidat memiliki IPK tinggi dan pengalaman serupa. Apa pembeda paling jujur yang membuat panelis layak memilihmu sebagai penerima ${scholarship.name}?`,
+        ? `Di evaluasi profilmu masih ada catatan pada "${topGap.label}". Bagaimana rencanamu menutup celah tersebut?`
+        : `Apa pembeda paling jujur yang membuat panelis layak memilihmu sebagai penerima ${scholarship.name}?`,
       sampleAnswer: topGap
-        ? `Saya menyadari celah pada ${topGap.label.toLowerCase()} dan sudah memasukkannya ke jadwal persiapan prioritas jauh sebelum deadline. Saya menyiapkan langkah konkret setiap pekan untuk melengkapi syarat tersebut sekaligus membuktikan konsistensi akademik dan komitmen aksi nyata saya.`
-        : `Pembeda utama saya adalah konsistensi antara apa yang saya pelajari di ${major} dan tindakan nyata yang sudah saya jalankan bahkan sebelum mendaftar beasiswa. Saya datang bukan hanya untuk menerima manfaat, melainkan membawa rekam jejak kerja nyata dan semangat kolaborasi jangka panjang bersama ekosistem ${scholarship.provider}.`,
+        ? `Saya menyadari celah di ${topGap.label.toLowerCase()} dan sedang menyiapkannya bertahap sebelum tenggat. Saya sudah menyusun jadwal belajar rutin dan fokus memperbaiki poin tersebut supaya lebih siap bersaing.`
+        : `Saya punya kemauan belajar yang konsisten dan siap terlibat aktif di komunitas ${scholarship.provider}. Meski pengalaman saya masih berkembang, saya berkomitmen menyelesaikan setiap amanah dengan sungguh-sungguh.`,
       expectedKeywords: ['strategi', 'konsisten', 'komitmen', 'persiapan', 'siap'],
     },
   ];
