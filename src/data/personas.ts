@@ -10,7 +10,7 @@ export interface SamplePersona {
 export const SAMPLE_PERSONA: SamplePersona = {
   id: 'raka-mid',
   shortLabel: 'Contoh Profil Mahasiswa S1',
-  tagline: 'Raka Pratama · Teknik Informatika · Sem 4 · IPK 3.38 · TOEFL ITP 515',
+  tagline: 'Raka Pratama · Teknik Informatika · Sem 4 · IPK 3.38 · TOEFL ITP 515 · Dalam Negeri',
   profile: {
     personaId: 'raka-mid',
     fullName: 'Raka Pratama',
@@ -37,7 +37,7 @@ export const SAMPLE_PERSONA: SamplePersona = {
     hasResearchOrPublication: false,
     researchSummary: '',
     volunteeringSummary: 'Panitia bakti sosial jurusan bersama mahasiswa baru di sekitar kampus.',
-    preferredScope: 'SEMUA',
+    preferredScope: 'DALAM_NEGERI',
   },
 };
 

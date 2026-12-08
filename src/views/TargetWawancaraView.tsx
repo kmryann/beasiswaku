@@ -9,13 +9,13 @@ import {
   ChevronDown,
   ChevronUp,
   ClipboardCheck,
+  Clock,
   FileText,
   Lightbulb,
   Loader2,
   Lock,
   MessageSquare,
   Mic,
-  MicOff,
   RotateCcw,
   Send,
   Volume2,
@@ -27,17 +27,6 @@ import { getScholarshipBySlug } from '@/data/scholarships';
 import { useBeasiswaku } from '@/context/BeasiswakuContext';
 import { buildInterviewQuestions, evaluateInterviewAnswer } from '@/lib/simulationEngines';
 import { InterviewAnswerRecord } from '@/types/beasiswaku';
-
-interface SpeechRecognitionInstance {
-  lang: string;
-  continuous: boolean;
-  interimResults: boolean;
-  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-  onerror: ((event: { error: string }) => void) | null;
-  onend: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-}
 
 interface PendingReviewState {
   record: InterviewAnswerRecord;
@@ -52,21 +41,19 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
     evaluations,
     targets,
     addTarget,
-    setInterviewMode,
     saveInterviewAnswer,
     resetInterview,
     getTargetProgress,
+    showToast,
   } = useBeasiswaku();
 
   const [answerDraft, setAnswerDraft] = useState('');
-  const [isRecording, setIsRecording] = useState(false);
+  const [showVoicePreview, setShowVoicePreview] = useState(false);
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [evalStageText, setEvalStageText] = useState('Menganalisis struktur jawaban pola STAR...');
-  const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
   const [pendingReview, setPendingReview] = useState<PendingReviewState | null>(null);
   const [showMidHistory, setShowMidHistory] = useState(false);
 
-  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const timersRef = useRef<number[]>([]);
 
   const evaluation = scholarship ? evaluations[scholarship.id] : undefined;
@@ -78,11 +65,6 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
   useEffect(() => {
     return () => {
       timersRef.current.forEach((id) => window.clearTimeout(id));
-      try {
-        recognitionRef.current?.stop();
-      } catch {
-        // ignore cleanup error
-      }
     };
   }, []);
 
@@ -207,9 +189,11 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
     );
   }
 
-  const mode = ws.interviewMode;
   const isShowingFinalSummary = ws.interviewCompleted && !pendingReview;
   const hasMoreAfterPending = pendingReview ? pendingReview.index < questions.length : false;
+  const isSampleFilled = Boolean(
+    currentQuestion && answerDraft.trim() === currentQuestion.sampleAnswer.trim()
+  );
 
   const handleReadAloud = (text: string) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
@@ -220,69 +204,8 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
     window.speechSynthesis.speak(utter);
   };
 
-  const handleToggleVoiceRecord = () => {
-    if (isRecording) {
-      try {
-        recognitionRef.current?.stop();
-      } catch {
-        // ignore
-      }
-      setIsRecording(false);
-      return;
-    }
-
-    const win = window as unknown as {
-      SpeechRecognition?: new () => SpeechRecognitionInstance;
-      webkitSpeechRecognition?: new () => SpeechRecognitionInstance;
-    };
-    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
-    if (!SpeechRec) {
-      setVoiceNotice(
-        'Browser ini belum mendukung Web Speech API mikrofon secara langsung. Gunakan tombol "Gunakan Contoh Jawaban" atau ketik transkrip di kotak bawah.'
-      );
-      return;
-    }
-
-    try {
-      const rec = new SpeechRec();
-      rec.lang = 'id-ID';
-      rec.continuous = true;
-      rec.interimResults = true;
-      rec.onresult = (event) => {
-        const parts: string[] = [];
-        for (let i = 0; i < event.results.length; i++) {
-          parts.push(event.results[i][0].transcript);
-        }
-        setAnswerDraft(parts.join(' ').trim());
-      };
-      rec.onerror = () => {
-        setIsRecording(false);
-        setVoiceNotice(
-          'Akses mikrofon tidak aktif atau ditolak. Kamu tetap bisa menggunakan "Gunakan Contoh Jawaban" untuk melanjutkan simulasi.'
-        );
-      };
-      rec.onend = () => {
-        setIsRecording(false);
-      };
-      recognitionRef.current = rec;
-      rec.start();
-      setVoiceNotice(null);
-      setIsRecording(true);
-    } catch {
-      setVoiceNotice('Mikrofon tidak tersedia. Silakan gunakan tombol "Gunakan Contoh Jawaban".');
-    }
-  };
-
   const handleSubmitAnswer = () => {
     if (!currentQuestion || !answerDraft.trim() || isEvaluating) return;
-    if (isRecording) {
-      try {
-        recognitionRef.current?.stop();
-      } catch {
-        // ignore
-      }
-      setIsRecording(false);
-    }
 
     const submittedText = answerDraft.trim();
     const targetQuestion = currentQuestion;
@@ -306,6 +229,16 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
         tip: result.tip,
       };
       saveInterviewAnswer(scholarship.id, record, questions.length);
+      if (targetQuestion.index >= questions.length) {
+        showToast(
+          `4/4 tahap persiapan ${scholarship.name} tuntas! Halaman Siap Daftar kini terbuka.`,
+          'success',
+          {
+            label: 'Buka Siap Daftar',
+            href: `/target/${scholarship.slug}/siap-daftar`,
+          }
+        );
+      }
       // Tampilkan evaluasi per soal terlebih dahulu sebelum lanjut ke pertanyaan selanjutnya
       setPendingReview({
         record,
@@ -313,7 +246,6 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
         topic: targetQuestion.topic,
       });
       setAnswerDraft('');
-      setVoiceNotice(null);
       setIsEvaluating(false);
     }, 1350);
 
@@ -323,7 +255,6 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
   const handleNextQuestion = () => {
     setPendingReview(null);
     setAnswerDraft('');
-    setVoiceNotice(null);
   };
 
   const handleResetSession = () => {
@@ -331,7 +262,7 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
     resetInterview(scholarship.id);
     setPendingReview(null);
     setAnswerDraft('');
-    setVoiceNotice(null);
+    setShowVoicePreview(false);
     setShowMidHistory(false);
     setIsEvaluating(false);
   };
@@ -340,14 +271,14 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
     <div className="space-y-4">
       <TargetWorkspaceHeader scholarship={scholarship} activeTab="wawancara" />
 
-      {/* Bar Mode Chat vs Voice + Progres (Ringkas) */}
+      {/* Bar Mode Chat vs Voice (Coming Soon) + Progres (Ringkas) */}
       <section className="bg-white border border-[#C8DCE0] rounded-[16px] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#F3F9FA] border border-[#D5E5E8]">
           <button
             type="button"
-            onClick={() => setInterviewMode(scholarship.id, 'CHAT')}
+            onClick={() => setShowVoicePreview(false)}
             className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-[8px] text-[13px] font-semibold transition-colors ${
-              mode === 'CHAT'
+              !showVoicePreview
                 ? 'bg-[#2A8E9E] text-white'
                 : 'text-[#516166] hover:text-[#180D39]'
             }`}
@@ -357,15 +288,24 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
           </button>
           <button
             type="button"
-            onClick={() => setInterviewMode(scholarship.id, 'VOICE')}
-            className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-[8px] text-[13px] font-semibold transition-colors ${
-              mode === 'VOICE'
-                ? 'bg-[#2A8E9E] text-white'
-                : 'text-[#516166] hover:text-[#180D39]'
+            onClick={() => setShowVoicePreview(true)}
+            className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-[8px] text-[13px] font-semibold transition-colors ${
+              showVoicePreview
+                ? 'bg-[#180D39] text-white'
+                : 'text-[#708186] hover:text-[#180D39]'
             }`}
           >
-            <Mic className="w-3.5 h-3.5" />
+            <Mic className="w-3.5 h-3.5 shrink-0" />
             <span>Voice</span>
+            <span
+              className={`px-1.5 py-0.5 rounded-[5px] text-[10px] font-bold uppercase tracking-[0.04em] leading-none ${
+                showVoicePreview
+                  ? 'bg-white/15 text-[#5EEAD4]'
+                  : 'bg-[#E2EFF1] text-[#2A8E9E]'
+              }`}
+            >
+              Coming Soon
+            </span>
           </button>
         </div>
 
@@ -392,10 +332,65 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
 
       {/* Area Utama Wawancara */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Kolom Kiri (8 col): Evaluasi Per Soal / Pertanyaan Aktif / Rapor Akhir */}
+        {/* Kolom Kiri (8 col): Preview Voice / Evaluasi Per Soal / Pertanyaan Aktif / Rapor Akhir */}
         <div className="lg:col-span-8 space-y-4">
-          {/* STATE 1: EVALUASI JAWABAN PER SOAL */}
-          {pendingReview ? (
+          {showVoicePreview ? (
+            /* STATE 0: PREVIEW MODE VOICE (COMING SOON) */
+            <section className="bg-white border border-[#C8DCE0] rounded-[18px] p-6 sm:p-7 space-y-5">
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="inline-flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
+                    <Clock className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} />
+                    <span>Coming Soon · Mode Voice</span>
+                  </div>
+                  <h2 className="text-[20px] font-bold tracking-[-0.02em] text-[#180D39] leading-snug">
+                    Simulasi wawancara suara segera hadir.
+                  </h2>
+                  <p className="text-[13.5px] text-[#516166] leading-relaxed max-w-xl">
+                    Fitur latihan wawancara suara real-time dengan transkrip otomatis dan analisis intonasi AI sedang dalam tahap pengembangan.
+                  </p>
+                </div>
+                <span className="w-11 h-11 rounded-[12px] bg-[#180D39] text-[#5EEAD4] flex items-center justify-center shrink-0">
+                  <Mic className="w-5 h-5" strokeWidth={2} />
+                </span>
+              </div>
+
+              <div className="p-4 rounded-[14px] border border-dashed border-[#B8D0D4] bg-[#F3F9FA] flex flex-wrap items-center justify-between gap-4 opacity-80">
+                <div className="inline-flex items-center gap-2.5 h-10 px-4 rounded-[9px] bg-[#E2EFF1] text-[#516166] text-[13px] font-semibold select-none">
+                  <Lock className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
+                  <span>Rekam Jawaban Suara</span>
+                </div>
+
+                <div className="inline-flex items-center gap-2.5 text-[12.5px] text-[#708186]">
+                  <span>Analisis suara AI · Segera tersedia</span>
+                  <div className="inline-flex items-center gap-[3px] h-5" aria-hidden="true">
+                    {[6, 12, 18, 10, 15, 8, 13, 7].map((h, i) => (
+                      <span
+                        key={i}
+                        className="w-[3px] rounded-[1px] bg-[#B8D0D4]"
+                        style={{ height: `${h}px` }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-[#E9F3F4] flex flex-wrap items-center justify-between gap-3">
+                <p className="text-[13px] text-[#516166]">
+                  Gunakan <strong>Mode Chat</strong> untuk menyelesaikan simulasi wawancara sekarang.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowVoicePreview(false)}
+                  className="inline-flex items-center gap-2 h-10 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785] transition-colors shrink-0"
+                >
+                  <MessageSquare className="w-4 h-4 shrink-0" strokeWidth={2} />
+                  <span>Lanjut di Mode Chat</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2} />
+                </button>
+              </div>
+            </section>
+          ) : pendingReview ? (
             <section className="bg-white border border-[#C8DCE0] rounded-[18px] p-5 sm:p-6 space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#E9F3F4]">
                 <div className="space-y-1">
@@ -451,49 +446,104 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
                 </div>
               </div>
 
-              {/* Tombol Lanjut Pertanyaan Selanjutnya / Lihat Rapor */}
+              {/* Tombol Lanjut Pertanyaan Selanjutnya / Lihat Rapor / Siap Daftar */}
               <div className="pt-5 border-t border-[#E9F3F4] flex flex-wrap items-center justify-between gap-3">
                 <span className="text-[13px] text-[#516166] tabular-nums">
                   {hasMoreAfterPending
                     ? `Progres sesi: ${pendingReview.index}/${questions.length} terjawab.`
+                    : progress.isReadyToApply
+                    ? '4/4 tahap selesai — halaman Siap Daftar kini terbuka.'
                     : `Semua ${questions.length} pertanyaan selesai dinilai.`}
                 </span>
-                <button
-                  type="button"
-                  onClick={handleNextQuestion}
-                  className="inline-flex items-center gap-2 h-10 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785] transition-colors"
-                >
-                  <span>
-                    {hasMoreAfterPending
-                      ? 'Pertanyaan Selanjutnya'
-                      : 'Lihat Rapor Wawancara'}
-                  </span>
-                  <ArrowRight className="w-4 h-4" strokeWidth={2} />
-                </button>
+                {hasMoreAfterPending ? (
+                  <button
+                    type="button"
+                    onClick={handleNextQuestion}
+                    className="inline-flex items-center gap-2 h-10 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785] transition-colors"
+                  >
+                    <span>Pertanyaan Selanjutnya</span>
+                    <ArrowRight className="w-4 h-4" strokeWidth={2} />
+                  </button>
+                ) : progress.isReadyToApply ? (
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={handleNextQuestion}
+                      className="inline-flex items-center gap-1.5 h-10 px-4 rounded-[10px] border border-[#C8DCE0] bg-white text-[#180D39] text-[13.5px] font-semibold hover:border-[#2A8E9E] hover:text-[#2A8E9E] transition-colors"
+                    >
+                      <span>Lihat Rapor</span>
+                    </button>
+                    <Link
+                      href={`/target/${scholarship.slug}/siap-daftar`}
+                      className="inline-flex items-center gap-2 h-10 px-5 rounded-[10px] bg-[#15803D] text-white text-[13.5px] font-bold hover:bg-[#166534] transition-colors"
+                    >
+                      <Send className="w-4 h-4 shrink-0" strokeWidth={2.1} />
+                      <span>
+                        {progress.isSubmitted ? 'Lihat Status Pendaftaran' : 'Lanjut ke Siap Daftar'}
+                      </span>
+                      <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2.2} />
+                    </Link>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleNextQuestion}
+                    className="inline-flex items-center gap-2 h-10 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785] transition-colors"
+                  >
+                    <span>Lihat Rapor Wawancara</span>
+                    <ArrowRight className="w-4 h-4" strokeWidth={2} />
+                  </button>
+                )}
               </div>
             </section>
           ) : isShowingFinalSummary ? (
             /* STATE 2: RAPOR AKHIR KESELURUHAN */
-            <section className="bg-white border border-[#C8DCE0] rounded-[18px] p-5 sm:p-6">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+            <section className="bg-white border border-[#15803D]/40 rounded-[18px] overflow-hidden">
+              <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-5">
                 <MatchScoreRing
                   score={ws.interviewOverallScore ?? 85}
                   size="lg"
                   caption="Skor Wawancara"
                 />
-                <div className="space-y-1">
-                  <div className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-[#15803D]">
-                    <CheckCircle2 className="w-4 h-4" strokeWidth={2.2} />
-                    <span>Tahap Wawancara Tuntas</span>
+                <div className="space-y-1.5 min-w-0">
+                  <div className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.06em] text-[#15803D]">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={2.2} />
+                    <span>
+                      {progress.isReadyToApply
+                        ? '4/4 Tahap Selesai · Persiapan 100%'
+                        : 'Tahap Wawancara Tuntas'}
+                    </span>
                   </div>
-                  <h2 className="text-[20px] font-bold tracking-[-0.02em] text-[#180D39]">
+                  <h2 className="text-[20px] font-bold tracking-[-0.02em] text-[#180D39] leading-snug">
                     Latihan wawancara {scholarship.name} selesai.
                   </h2>
-                  <p className="text-[13.5px] text-[#516166]">
-                    Persiapanmu 100% siap — klik <strong>Lanjut: Siap Daftar</strong> di kanan atas untuk membuka portal pendaftaran resmi.
+                  <p className="text-[13.5px] text-[#516166] leading-relaxed">
+                    {progress.isReadyToApply
+                      ? 'Checklist, CV ATS, Motivation Letter, dan Wawancara sudah tuntas.'
+                      : 'Lengkapi tahap sebelumnya untuk membuka halaman Siap Daftar.'}
                   </p>
                 </div>
               </div>
+
+              {progress.isReadyToApply ? (
+                <div className="px-5 py-4 sm:px-6 bg-[#F3FAF6] border-t border-[#15803D]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <p className="text-[13.5px] font-semibold text-[#180D39]">
+                    {progress.isSubmitted
+                      ? 'Pendaftaran sudah tercatat — tinjau ringkasan berkasmu.'
+                      : `Langkah akhir: buka portal resmi ${scholarship.provider} dan tandai pendaftaran.`}
+                  </p>
+                  <Link
+                    href={`/target/${scholarship.slug}/siap-daftar`}
+                    className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-[10px] bg-[#15803D] text-white text-[14px] font-bold hover:bg-[#166534] transition-colors shrink-0"
+                  >
+                    <Send className="w-4 h-4 shrink-0" strokeWidth={2.2} />
+                    <span>
+                      {progress.isSubmitted ? 'Lihat Halaman Sudah Daftar' : 'Lanjut ke Siap Daftar'}
+                    </span>
+                    <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={2.2} />
+                  </Link>
+                </div>
+              ) : null}
             </section>
           ) : currentQuestion ? (
             /* STATE 3: PERTANYAAN AKTIF */
@@ -518,73 +568,23 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
                 </p>
               </div>
 
-              {/* Kontrol Khusus Mode Voice */}
-              {mode === 'VOICE' ? (
-                <div className="p-4 rounded-[12px] border border-[#D5E5E8] bg-[#FAFDFE] space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <button
-                      type="button"
-                      onClick={handleToggleVoiceRecord}
-                      className={`inline-flex items-center gap-2 h-10 px-4 rounded-[9px] text-[13.5px] font-semibold transition-colors ${
-                        isRecording
-                          ? 'bg-[#B91C1C] text-white'
-                          : 'bg-[#2A8E9E] text-white hover:bg-[#227785]'
-                      }`}
-                    >
-                      {isRecording ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-                      <span>{isRecording ? 'Hentikan Rekaman' : 'Rekam Suara'}</span>
-                    </button>
-
-                    <div className="inline-flex items-center gap-2 text-[12.5px] text-[#516166]">
-                      <span>{isRecording ? 'Mendengarkan...' : 'Siap merekam'}</span>
-                      <div className="inline-flex items-center gap-[3px] h-4" aria-hidden="true">
-                        {[8, 14, 18, 11, 16, 9, 13].map((h, i) => (
-                          <span
-                            key={i}
-                            className={`w-[3px] rounded-[1px] ${
-                              isRecording ? 'bg-[#2A8E9E]' : 'bg-[#B8D0D4]'
-                            }`}
-                            style={{ height: `${isRecording ? h : 5}px` }}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  {voiceNotice ? (
-                    <p className="text-[12.5px] text-[#B45309]">{voiceNotice}</p>
-                  ) : null}
-                </div>
-              ) : null}
-
-              {/* Kotak Jawaban / Transkrip */}
+              {/* Kotak Jawaban */}
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <label
                     htmlFor="interview-answer"
                     className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#516166]"
                   >
-                    {mode === 'VOICE' ? 'Transkrip Jawaban' : 'Jawabanmu'}
+                    Jawabanmu
                   </label>
-                  <button
-                    type="button"
-                    onClick={() => setAnswerDraft(currentQuestion.sampleAnswer)}
-                    className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#2A8E9E] hover:underline"
-                  >
-                    <Wand2 className="w-3.5 h-3.5" />
-                    <span>Isi Contoh Jawaban</span>
-                  </button>
+                  <span className="text-[12px] text-[#708186]">Pola STAR</span>
                 </div>
                 <textarea
                   id="interview-answer"
                   rows={4}
                   value={answerDraft}
                   onChange={(e) => setAnswerDraft(e.target.value)}
-                  placeholder={
-                    mode === 'VOICE'
-                      ? 'Hasil suara muncul di sini, atau klik "Isi Contoh Jawaban"...'
-                      : 'Tulis jawaban singkat (Situasi, Tugas, Aksi, Hasil)...'
-                  }
+                  placeholder='Tulis jawaban singkat (Situasi, Tugas, Aksi, Hasil), atau klik "Isi Cepat Jawaban" di bawah...'
                   className="w-full p-3.5 rounded-[12px] border border-[#D5E5E8] bg-[#F3F9FA] text-[14px] leading-relaxed text-[#1D1E20] focus:bg-white focus:border-[#2A8E9E] focus:outline-none"
                 />
               </div>
@@ -607,12 +607,34 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
                 </div>
               ) : null}
 
-              <div className="flex justify-end">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                {isSampleFilled ? (
+                  <button
+                    type="button"
+                    disabled={isEvaluating}
+                    onClick={() => setAnswerDraft('')}
+                    className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-[10px] border border-[#B8D0D4] bg-white text-[#516166] text-[13.5px] font-semibold hover:border-[#B91C1C] hover:text-[#B91C1C] hover:bg-[#FEF2F2] disabled:opacity-50 transition-colors"
+                  >
+                    <RotateCcw className="w-4 h-4 shrink-0" strokeWidth={2} />
+                    <span>Kosongkan Jawaban</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={isEvaluating}
+                    onClick={() => setAnswerDraft(currentQuestion.sampleAnswer)}
+                    className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-[10px] border border-[#180D39] bg-[#180D39] text-white text-[13.5px] font-semibold hover:bg-[#29175E] disabled:opacity-50 transition-colors"
+                  >
+                    <Wand2 className="w-4 h-4 text-[#5EEAD4] shrink-0" strokeWidth={2} />
+                    <span>Isi Cepat Jawaban</span>
+                  </button>
+                )}
+
                 <button
                   type="button"
                   disabled={!answerDraft.trim() || isEvaluating}
                   onClick={handleSubmitAnswer}
-                  className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[14px] font-semibold hover:bg-[#227785] disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-2 h-11 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[14px] font-semibold hover:bg-[#227785] disabled:opacity-50 transition-colors"
                 >
                   {isEvaluating ? (
                     <>
@@ -631,7 +653,7 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
           ) : null}
 
           {/* RIWAYAT EVALUASI KESELURUHAN JAWABAN */}
-          {isShowingFinalSummary && ws.interviewAnswers.length > 0 ? (
+          {!showVoicePreview && isShowingFinalSummary && ws.interviewAnswers.length > 0 ? (
             <section className="bg-white border border-[#D5E5E8] rounded-[20px] p-6 sm:p-7 space-y-5">
               <div className="pb-3.5 border-b border-[#E9F3F4]">
                 <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
@@ -665,7 +687,7 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
                 ))}
               </div>
             </section>
-          ) : !pendingReview && ws.interviewAnswers.length > 0 ? (
+          ) : !showVoicePreview && !pendingReview && ws.interviewAnswers.length > 0 ? (
             /* Selama sesi berlangsung, riwayat soal sebelumnya tersedia rapi secara collapsible agar tidak mengganggu fokus */
             <section className="bg-white border border-[#D5E5E8] rounded-[20px] p-5 space-y-4">
               <button

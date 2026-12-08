@@ -230,7 +230,7 @@ export function evaluateScholarshipMatch(
       status: 'MET',
       explanation: `Jurusan ${profile.major || profile.facultyCluster} memenuhi syarat rumpun ilmu.`,
     });
-    totalPoints += scopeOk ? 14 : 9;
+    totalPoints += scopeOk ? 14 : 6;
   } else {
     criteria.push({
       id: 'cluster',
@@ -239,6 +239,20 @@ export function evaluateScholarshipMatch(
       explanation: `Rumpun ${profile.facultyCluster} di luar prioritas bidang program ini.`,
     });
     totalPoints += 4;
+    hasHardUnmet = true;
+  }
+
+  if (!scopeOk) {
+    criteria.push({
+      id: 'scope',
+      label: 'Cakupan Wilayah',
+      status: 'UNMET',
+      explanation:
+        profile.preferredScope === 'DALAM_NEGERI'
+          ? 'Program luar negeri — di luar preferensi Dalam Negeri Saja di profilmu.'
+          : 'Program dalam negeri — di luar preferensi Luar Negeri Saja di profilmu.',
+      gapAction: 'Ubah Preferensi Cakupan di halaman Profil jika ingin membuka peluang wilayah ini.',
+    });
     hasHardUnmet = true;
   }
 

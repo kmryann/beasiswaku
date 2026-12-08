@@ -79,6 +79,11 @@ export default function RekomendasiPage() {
             {profile.major || profile.facultyCluster}
             {' · '}Semester {profile.semester}
             {profile.gpa ? ` · IPK ${profile.gpa.toFixed(2)}` : ''}
+            {profile.preferredScope === 'DALAM_NEGERI'
+              ? ' · Dalam Negeri'
+              : profile.preferredScope === 'LUAR_NEGERI'
+              ? ' · Luar Negeri'
+              : ''}
           </p>
         </div>
 

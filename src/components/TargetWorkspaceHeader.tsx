@@ -82,12 +82,18 @@ export function TargetWorkspaceHeader({ scholarship, activeTab }: TargetWorkspac
       href: `/target/${scholarship.slug}/siap-daftar`,
       done: progress.isSubmitted,
       locked: !progress.isReadyToApply,
-      meta: '',
+      meta: progress.isSubmitted ? '' : progress.isReadyToApply ? 'Buka' : '',
     },
   ];
 
   const currentIdx = steps.findIndex((s) => s.key === activeTab);
-  const nextStep = currentIdx >= 0 && currentIdx < steps.length - 1 ? steps[currentIdx + 1] : null;
+  const sequentialNext =
+    currentIdx >= 0 && currentIdx < steps.length - 1 ? steps[currentIdx + 1] : null;
+  const nextStep =
+    progress.isReadyToApply && activeTab !== 'siap-daftar'
+      ? steps[steps.length - 1]
+      : sequentialNext;
+  const isReadyCta = Boolean(nextStep && nextStep.key === 'siap-daftar' && !nextStep.locked);
 
   const handleLockedClick = (stepKey: TargetTabKey) => {
     if (stepKey === 'wawancara') {
@@ -149,6 +155,15 @@ export function TargetWorkspaceHeader({ scholarship, activeTab }: TargetWorkspac
                   <Lock className="w-3.5 h-3.5" strokeWidth={2} />
                   <span>Lanjut: {nextStep.label}</span>
                 </button>
+              ) : isReadyCta ? (
+                <Link
+                  href={nextStep.href}
+                  className="inline-flex items-center gap-1.5 h-8 px-4 rounded-[9px] bg-[#15803D] text-white text-[12.5px] font-bold hover:bg-[#166534] ring-2 ring-[#15803D]/25 transition-colors"
+                >
+                  <Send className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} />
+                  <span>{progress.isSubmitted ? 'Lihat Sudah Daftar' : 'Lanjut ke Siap Daftar'}</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} />
+                </Link>
               ) : (
                 <Link
                   href={nextStep.href}
@@ -210,7 +225,7 @@ export function TargetWorkspaceHeader({ scholarship, activeTab }: TargetWorkspac
                       ? 'bg-[#F3FAF6] border-[#15803D]'
                       : 'bg-[#F3F9FA] border-[#2A8E9E]'
                     : isStep5Unlocked && !step.done
-                    ? 'bg-[#F3FAF6]/70 border-[#15803D]/45 hover:border-[#15803D]'
+                    ? 'bg-[#F3FAF6] border-[#15803D] hover:bg-[#E7F6EC]'
                     : step.done
                     ? 'bg-white border-[#D5E5E8] hover:border-[#15803D]'
                     : 'bg-white border-[#E9F3F4] hover:border-[#B8D0D4]'
@@ -248,10 +263,17 @@ export function TargetWorkspaceHeader({ scholarship, activeTab }: TargetWorkspac
                     {step.label}
                   </span>
                 </span>
-                {step.meta && !step.done ? (
-                  <span className="text-[11px] font-semibold text-[#708186] tabular-nums shrink-0">
-                    {step.meta}
-                  </span>
+                {step.meta && !step.done && !(isStep5Unlocked && isActive) ? (
+                  isStep5Unlocked ? (
+                    <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#15803D] shrink-0">
+                      <span>{step.meta}</span>
+                      <ArrowRight className="w-3 h-3" strokeWidth={2.4} />
+                    </span>
+                  ) : (
+                    <span className="text-[11px] font-semibold text-[#708186] tabular-nums shrink-0">
+                      {step.meta}
+                    </span>
+                  )
                 ) : null}
               </Link>
             );
