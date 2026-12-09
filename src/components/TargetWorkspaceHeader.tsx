@@ -109,11 +109,11 @@ export function TargetWorkspaceHeader({ scholarship, activeTab }: TargetWorkspac
   return (
     <div>
       {/* Card Atas Ringkas (2 baris tipis: Identitas + Stepper 5 Tahap) */}
-      <section className="bg-white border border-[#C8DCE0] rounded-[16px] px-4 py-3 sm:px-5 sm:py-3.5 space-y-2.5">
+      <section className="bg-white border border-[#C8DCE0] rounded-[16px] px-3.5 py-3 sm:px-5 sm:py-3.5 space-y-2.5">
         {/* Baris 1: Nama Beasiswa + Deadline Inline + Kesiapan + Hapus */}
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
-            <h1 className="text-[18px] sm:text-[20px] font-bold tracking-[-0.02em] text-[#180D39] leading-tight truncate">
+            <h1 className="text-[17px] sm:text-[20px] font-bold tracking-[-0.02em] text-[#180D39] leading-snug sm:truncate">
               {scholarship.name}
             </h1>
             <Link
@@ -133,9 +133,9 @@ export function TargetWorkspaceHeader({ scholarship, activeTab }: TargetWorkspac
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <div className="inline-flex items-center gap-1.5 text-[12.5px] tabular-nums pr-1">
-              <span className="text-[#708186] font-medium hidden sm:inline">Progres</span>
+          <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-2.5 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E9F3F4] shrink-0">
+            <div className="inline-flex items-center gap-1.5 text-[12.5px] tabular-nums sm:pr-1">
+              <span className="text-[#708186] font-medium">Progres</span>
               <span
                 className={`font-bold ${
                   progress.isReadyToApply ? 'text-[#15803D]' : 'text-[#2A8E9E]'
@@ -145,56 +145,59 @@ export function TargetWorkspaceHeader({ scholarship, activeTab }: TargetWorkspac
               </span>
             </div>
 
-            {nextStep ? (
-              nextStep.locked ? (
-                <button
-                  type="button"
-                  onClick={() => handleLockedClick(nextStep.key)}
-                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-[9px] border border-[#D5E5E8] bg-[#F3F9FA] text-[12.5px] font-semibold text-[#708186] hover:border-[#2A8E9E]/50 transition-colors"
-                >
-                  <Lock className="w-3.5 h-3.5" strokeWidth={2} />
-                  <span>Lanjut: {nextStep.label}</span>
-                </button>
-              ) : isReadyCta ? (
-                <Link
-                  href={nextStep.href}
-                  className="inline-flex items-center gap-1.5 h-8 px-4 rounded-[9px] bg-[#15803D] text-white text-[12.5px] font-bold hover:bg-[#166534] ring-2 ring-[#15803D]/25 transition-colors"
-                >
-                  <Send className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} />
-                  <span>{progress.isSubmitted ? 'Lihat Sudah Daftar' : 'Lanjut ke Siap Daftar'}</span>
-                  <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} />
-                </Link>
-              ) : (
-                <Link
-                  href={nextStep.href}
-                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-[9px] bg-[#2A8E9E] text-white text-[12.5px] font-semibold hover:bg-[#227785] transition-colors"
-                >
-                  <span>Lanjut: {nextStep.label}</span>
-                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
-                </Link>
-              )
-            ) : null}
+            <div className="flex items-center gap-2">
+              {nextStep ? (
+                nextStep.locked ? (
+                  <button
+                    type="button"
+                    onClick={() => handleLockedClick(nextStep.key)}
+                    className="inline-flex items-center gap-1.5 h-8 px-3 sm:px-3.5 rounded-[9px] border border-[#D5E5E8] bg-[#F3F9FA] text-[12.5px] font-semibold text-[#708186] hover:border-[#2A8E9E]/50 transition-colors"
+                  >
+                    <Lock className="w-3.5 h-3.5" strokeWidth={2} />
+                    <span>Lanjut: {nextStep.label}</span>
+                  </button>
+                ) : isReadyCta ? (
+                  <Link
+                    href={nextStep.href}
+                    className="inline-flex items-center gap-1.5 h-8 px-3.5 sm:px-4 rounded-[9px] bg-[#15803D] text-white text-[12.5px] font-bold hover:bg-[#166534] ring-2 ring-[#15803D]/25 transition-colors"
+                  >
+                    <Send className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} />
+                    <span>{progress.isSubmitted ? 'Lihat Sudah Daftar' : 'Lanjut ke Siap Daftar'}</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} />
+                  </Link>
+                ) : (
+                  <Link
+                    href={nextStep.href}
+                    className="inline-flex items-center gap-1.5 h-8 px-3 sm:px-3.5 rounded-[9px] bg-[#2A8E9E] text-white text-[12.5px] font-semibold hover:bg-[#227785] transition-colors"
+                  >
+                    <span>Lanjut: {nextStep.label}</span>
+                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
+                  </Link>
+                )
+              ) : null}
 
-            <button
-              type="button"
-              onClick={() => setConfirmRemoveOpen(true)}
-              aria-label="Hapus dari Target Saya"
-              title="Hapus dari Target Saya"
-              className="inline-flex items-center justify-center h-8 w-8 rounded-[9px] border border-[#D5E5E8] bg-white text-[#516166] hover:border-[#B91C1C] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors"
-            >
-              <Trash2 className="w-3.5 h-3.5" strokeWidth={2} />
-            </button>
+              <button
+                type="button"
+                onClick={() => setConfirmRemoveOpen(true)}
+                aria-label="Hapus dari Target Saya"
+                title="Hapus dari Target Saya"
+                className="inline-flex items-center justify-center h-8 w-8 rounded-[9px] border border-[#D5E5E8] bg-white text-[#516166] hover:border-[#B91C1C] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" strokeWidth={2} />
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Baris 2: Stepper 5 Tahap Tipis (1 baris horizontal) */}
+        {/* Baris 2: Stepper 5 Tahap Tipis (2x2 + baris penuh ke-5 di mobile; 1 baris di desktop) */}
         <nav
           aria-label="Tahap persiapan beasiswa"
-          className="pt-2.5 border-t border-[#E9F3F4] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"
+          className="pt-2.5 border-t border-[#E9F3F4] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5 sm:gap-2"
         >
           {steps.map((step) => {
             const isActive = activeTab === step.key;
             const isStep5Unlocked = step.key === 'siap-daftar' && !step.locked;
+            const colSpanCls = step.key === 'siap-daftar' ? 'col-span-2 sm:col-span-1' : '';
 
             if (step.locked) {
               return (
@@ -202,7 +205,7 @@ export function TargetWorkspaceHeader({ scholarship, activeTab }: TargetWorkspac
                   key={step.key}
                   type="button"
                   onClick={() => handleLockedClick(step.key)}
-                  className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[10px] border border-dashed border-[#D5E5E8] bg-[#FAFDFE] text-left opacity-75 hover:opacity-100 hover:border-[#2A8E9E]/50 transition-all"
+                  className={`${colSpanCls} flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[10px] border border-dashed border-[#D5E5E8] bg-[#FAFDFE] text-left opacity-75 hover:opacity-100 hover:border-[#2A8E9E]/50 transition-all`}
                 >
                   <span className="inline-flex items-center gap-2 min-w-0">
                     <Lock className="w-3.5 h-3.5 text-[#708186] shrink-0" strokeWidth={2} />
@@ -219,7 +222,7 @@ export function TargetWorkspaceHeader({ scholarship, activeTab }: TargetWorkspac
                 key={step.key}
                 href={step.href}
                 aria-current={isActive ? 'step' : undefined}
-                className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[10px] border transition-all ${
+                className={`${colSpanCls} flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[10px] border transition-all ${
                   isActive
                     ? isStep5Unlocked
                       ? 'bg-[#F3FAF6] border-[#15803D]'

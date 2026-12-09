@@ -272,7 +272,7 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
       <TargetWorkspaceHeader scholarship={scholarship} activeTab="wawancara" />
 
       {/* Bar Mode Chat vs Voice (Coming Soon) + Progres (Ringkas) */}
-      <section className="bg-white border border-[#C8DCE0] rounded-[16px] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <section className="bg-white border border-[#C8DCE0] rounded-[16px] px-3.5 py-2.5 sm:px-4 sm:py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex items-center gap-1 p-1 rounded-[10px] bg-[#F3F9FA] border border-[#D5E5E8]">
           <button
             type="button"
@@ -336,7 +336,7 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
         <div className="lg:col-span-8 space-y-4">
           {showVoicePreview ? (
             /* STATE 0: PREVIEW MODE VOICE (COMING SOON) */
-            <section className="bg-white border border-[#C8DCE0] rounded-[18px] p-6 sm:p-7 space-y-5">
+            <section className="bg-white border border-[#C8DCE0] rounded-[18px] p-4 sm:p-7 space-y-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1.5">
                   <div className="inline-flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
@@ -382,7 +382,7 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
                 <button
                   type="button"
                   onClick={() => setShowVoicePreview(false)}
-                  className="inline-flex items-center gap-2 h-10 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785] transition-colors shrink-0"
+                  className="inline-flex items-center justify-center gap-2 w-full sm:w-auto h-10 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785] transition-colors shrink-0"
                 >
                   <MessageSquare className="w-4 h-4 shrink-0" strokeWidth={2} />
                   <span>Lanjut di Mode Chat</span>
@@ -391,7 +391,7 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
               </div>
             </section>
           ) : pendingReview ? (
-            <section className="bg-white border border-[#C8DCE0] rounded-[18px] p-5 sm:p-6 space-y-5">
+            <section className="bg-white border border-[#C8DCE0] rounded-[18px] p-4 sm:p-6 space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#E9F3F4]">
                 <div className="space-y-1">
                   <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E] tabular-nums">
@@ -447,7 +447,7 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
               </div>
 
               {/* Tombol Lanjut Pertanyaan Selanjutnya / Lihat Rapor / Siap Daftar */}
-              <div className="pt-5 border-t border-[#E9F3F4] flex flex-wrap items-center justify-between gap-3">
+              <div className="pt-5 border-t border-[#E9F3F4] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <span className="text-[13px] text-[#516166] tabular-nums">
                   {hasMoreAfterPending
                     ? `Progres sesi: ${pendingReview.index}/${questions.length} terjawab.`
@@ -459,23 +459,23 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
                   <button
                     type="button"
                     onClick={handleNextQuestion}
-                    className="inline-flex items-center gap-2 h-10 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785] transition-colors"
+                    className="inline-flex items-center justify-center gap-2 w-full sm:w-auto h-10 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785] transition-colors"
                   >
                     <span>Pertanyaan Selanjutnya</span>
                     <ArrowRight className="w-4 h-4" strokeWidth={2} />
                   </button>
                 ) : progress.isReadyToApply ? (
-                  <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-2.5 w-full sm:w-auto">
                     <button
                       type="button"
                       onClick={handleNextQuestion}
-                      className="inline-flex items-center gap-1.5 h-10 px-4 rounded-[10px] border border-[#C8DCE0] bg-white text-[#180D39] text-[13.5px] font-semibold hover:border-[#2A8E9E] hover:text-[#2A8E9E] transition-colors"
+                      className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto h-10 px-4 rounded-[10px] border border-[#C8DCE0] bg-white text-[#180D39] text-[13.5px] font-semibold hover:border-[#2A8E9E] hover:text-[#2A8E9E] transition-colors"
                     >
                       <span>Lihat Rapor</span>
                     </button>
                     <Link
                       href={`/target/${scholarship.slug}/siap-daftar`}
-                      className="inline-flex items-center gap-2 h-10 px-5 rounded-[10px] bg-[#15803D] text-white text-[13.5px] font-bold hover:bg-[#166534] transition-colors"
+                      className="inline-flex items-center justify-center gap-2 w-full sm:w-auto h-10 px-5 rounded-[10px] bg-[#15803D] text-white text-[13.5px] font-bold hover:bg-[#166534] transition-colors"
                     >
                       <Send className="w-4 h-4 shrink-0" strokeWidth={2.1} />
                       <span>
@@ -488,7 +488,7 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
                   <button
                     type="button"
                     onClick={handleNextQuestion}
-                    className="inline-flex items-center gap-2 h-10 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785] transition-colors"
+                    className="inline-flex items-center justify-center gap-2 w-full sm:w-auto h-10 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785] transition-colors"
                   >
                     <span>Lihat Rapor Wawancara</span>
                     <ArrowRight className="w-4 h-4" strokeWidth={2} />
@@ -499,7 +499,7 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
           ) : isShowingFinalSummary ? (
             /* STATE 2: RAPOR AKHIR KESELURUHAN */
             <section className="bg-white border border-[#15803D]/40 rounded-[18px] overflow-hidden">
-              <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-5">
+              <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-5">
                 <MatchScoreRing
                   score={ws.interviewOverallScore ?? 85}
                   size="lg"
@@ -526,7 +526,7 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
               </div>
 
               {progress.isReadyToApply ? (
-                <div className="px-5 py-4 sm:px-6 bg-[#F3FAF6] border-t border-[#15803D]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="px-4 py-4 sm:px-6 bg-[#F3FAF6] border-t border-[#15803D]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <p className="text-[13.5px] font-semibold text-[#180D39]">
                     {progress.isSubmitted
                       ? 'Pendaftaran sudah tercatat — tinjau ringkasan berkasmu.'
@@ -534,7 +534,7 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
                   </p>
                   <Link
                     href={`/target/${scholarship.slug}/siap-daftar`}
-                    className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-[10px] bg-[#15803D] text-white text-[14px] font-bold hover:bg-[#166534] transition-colors shrink-0"
+                    className="inline-flex items-center justify-center gap-2 w-full sm:w-auto h-11 px-5 rounded-[10px] bg-[#15803D] text-white text-[14px] font-bold hover:bg-[#166534] transition-colors shrink-0"
                   >
                     <Send className="w-4 h-4 shrink-0" strokeWidth={2.2} />
                     <span>
@@ -547,7 +547,7 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
             </section>
           ) : currentQuestion ? (
             /* STATE 3: PERTANYAAN AKTIF */
-            <section className="bg-white border border-[#C8DCE0] rounded-[18px] p-5 sm:p-6 space-y-4">
+            <section className="bg-white border border-[#C8DCE0] rounded-[18px] p-4 sm:p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-[12px] font-bold uppercase tracking-[0.07em] text-[#2A8E9E] tabular-nums">
                   Soal {currentQuestion.index} · {currentQuestion.topic}
@@ -607,13 +607,13 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
                 </div>
               ) : null}
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 pt-1">
                 {isSampleFilled ? (
                   <button
                     type="button"
                     disabled={isEvaluating}
                     onClick={() => setAnswerDraft('')}
-                    className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-[10px] border border-[#B8D0D4] bg-white text-[#516166] text-[13.5px] font-semibold hover:border-[#B91C1C] hover:text-[#B91C1C] hover:bg-[#FEF2F2] disabled:opacity-50 transition-colors"
+                    className="inline-flex items-center justify-center gap-2 w-full sm:w-auto h-11 px-4 rounded-[10px] border border-[#B8D0D4] bg-white text-[#516166] text-[13.5px] font-semibold hover:border-[#B91C1C] hover:text-[#B91C1C] hover:bg-[#FEF2F2] disabled:opacity-50 transition-colors"
                   >
                     <RotateCcw className="w-4 h-4 shrink-0" strokeWidth={2} />
                     <span>Kosongkan Jawaban</span>
@@ -623,7 +623,7 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
                     type="button"
                     disabled={isEvaluating}
                     onClick={() => setAnswerDraft(currentQuestion.sampleAnswer)}
-                    className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-[10px] border border-[#180D39] bg-[#180D39] text-white text-[13.5px] font-semibold hover:bg-[#29175E] disabled:opacity-50 transition-colors"
+                    className="inline-flex items-center justify-center gap-2 w-full sm:w-auto h-11 px-4 rounded-[10px] border border-[#180D39] bg-[#180D39] text-white text-[13.5px] font-semibold hover:bg-[#29175E] disabled:opacity-50 transition-colors"
                   >
                     <Wand2 className="w-4 h-4 text-[#5EEAD4] shrink-0" strokeWidth={2} />
                     <span>Isi Cepat Jawaban</span>
@@ -634,7 +634,7 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
                   type="button"
                   disabled={!answerDraft.trim() || isEvaluating}
                   onClick={handleSubmitAnswer}
-                  className="inline-flex items-center gap-2 h-11 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[14px] font-semibold hover:bg-[#227785] disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center justify-center gap-2 w-full sm:w-auto h-11 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[14px] font-semibold hover:bg-[#227785] disabled:opacity-50 transition-colors"
                 >
                   {isEvaluating ? (
                     <>
@@ -654,7 +654,7 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
 
           {/* RIWAYAT EVALUASI KESELURUHAN JAWABAN */}
           {!showVoicePreview && isShowingFinalSummary && ws.interviewAnswers.length > 0 ? (
-            <section className="bg-white border border-[#D5E5E8] rounded-[20px] p-6 sm:p-7 space-y-5">
+            <section className="bg-white border border-[#D5E5E8] rounded-[20px] p-4 sm:p-7 space-y-5">
               <div className="pb-3.5 border-b border-[#E9F3F4]">
                 <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
                   Riwayat Evaluasi ({ws.interviewAnswers.length} Pertanyaan)
@@ -689,7 +689,7 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
             </section>
           ) : !showVoicePreview && !pendingReview && ws.interviewAnswers.length > 0 ? (
             /* Selama sesi berlangsung, riwayat soal sebelumnya tersedia rapi secara collapsible agar tidak mengganggu fokus */
-            <section className="bg-white border border-[#D5E5E8] rounded-[20px] p-5 space-y-4">
+            <section className="bg-white border border-[#D5E5E8] rounded-[20px] p-4 sm:p-5 space-y-4">
               <button
                 type="button"
                 onClick={() => setShowMidHistory((prev) => !prev)}
@@ -735,7 +735,7 @@ export default function TargetWawancaraView({ slug }: { slug: string }) {
         </div>
 
         {/* Kolom Kanan (4 col): Panduan & Peta Pertanyaan */}
-        <aside className="lg:col-span-4 bg-white border border-[#D5E5E8] rounded-[20px] p-6 space-y-5">
+        <aside className="lg:col-span-4 bg-white border border-[#D5E5E8] rounded-[20px] p-4 sm:p-6 space-y-5">
           <div>
             <p className="text-[12px] font-bold uppercase tracking-[0.07em] text-[#2A8E9E]">
               Peta 5 Pertanyaan

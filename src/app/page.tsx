@@ -163,7 +163,8 @@ export default function LandingPage() {
             </ul>
             <Link
               href="/register"
-              className="inline-flex items-center justify-center gap-2 min-h-10.5 px-5 rounded-[10px] bg-[#5EEAD4] text-[14px] font-bold text-[#0F2F36]"
+              onClick={() => setMobileMenuOpen(false)}
+              className="inline-flex items-center justify-center gap-2 w-full min-h-10.5 px-5 rounded-[10px] bg-[#5EEAD4] text-[14px] font-bold text-[#0F2F36]"
             >
               <span>Mulai Sekarang</span>
               <ArrowRight className="w-4 h-4" strokeWidth={2} />
@@ -176,13 +177,13 @@ export default function LandingPage() {
           SEKSI 1: HERO (Komposisi diagonal ala hero.png — copy kiri agak menjorok & seimbang vertikal)
           ===================================================================== */}
       <header
-        className="landing-hero relative w-full min-h-160 lg:h-screen lg:max-h-230 pt-28 pb-12 lg:pt-19 lg:pb-0 flex flex-col justify-center text-white"
+        className="landing-hero relative w-full min-h-160 lg:h-screen lg:max-h-230 pt-24 pb-10 sm:pt-28 sm:pb-12 lg:pt-19 lg:pb-0 flex flex-col justify-center text-white"
         id="hero"
       >
         {/* Area Copy Utama — menjorok ke dalam & tepat di tengah-nyaman seperti hero.png */}
         <div className="w-full px-(--gutter-x)">
           <div className="max-w-155 lg:ml-[clamp(2rem,4vw,4.5rem)] lg:pb-6">
-            <h1 className="text-[clamp(2.5rem,4.9vw,4.15rem)] font-normal leading-[1.06] tracking-[-0.03em] text-white mb-5">
+            <h1 className="text-[clamp(2.125rem,4.9vw,4.15rem)] font-normal leading-[1.06] tracking-[-0.03em] text-white mb-5">
               Temukan beasiswa S1
               <br />
               yang paling pas

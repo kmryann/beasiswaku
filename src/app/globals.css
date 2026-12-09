@@ -35,7 +35,7 @@
   --status-partial: #B45309;
   --status-unmet: #B91C1C;
   --status-unknown: #64748B;
-  --gutter-x: clamp(1.5rem, 4.8vw, 5rem);
+  --gutter-x: clamp(1rem, 4.8vw, 5rem);
   --section-py: clamp(4rem, 6.2vw, 5.75rem);
 }
 
@@ -53,6 +53,14 @@ body {
   background-color: var(--bg-canvas);
   line-height: 1.5;
   overflow-x: hidden;
+}
+
+@media (max-width: 639px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 :focus-visible {

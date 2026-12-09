@@ -295,7 +295,7 @@ export default function OnboardingPage() {
   return (
     <div className="min-h-screen w-full bg-[#E9F3F4] text-[#1D1E20] flex flex-col">
       {/* Top Bar Bersih (tanpa bypass agar user melengkapi profil) */}
-      <header className="w-full bg-white border-b border-[#D5E5E8] px-6 sm:px-10 h-[72px] flex items-center justify-between gap-4">
+      <header className="w-full bg-white border-b border-[#D5E5E8] px-4 sm:px-10 h-16 sm:h-[72px] flex items-center justify-between gap-4">
         <Link href="/">
           <BrandLogo variant="dark" size="md" />
         </Link>
@@ -305,10 +305,10 @@ export default function OnboardingPage() {
       </header>
 
       {/* Main Fluid Body: 1 Card Utuh (Dot 1-2-3 + Auto-Input / Kosongkan Form + Form Wizard) */}
-      <main className="flex-1 w-full px-6 sm:px-10 lg:px-16 py-8 lg:py-10 flex flex-col justify-center">
-        <section className="w-full bg-white border border-[#D5E5E8] rounded-[24px] p-6 sm:p-8 lg:p-10 space-y-7 animate-fade-slide-up">
+      <main className="flex-1 w-full px-4 py-5 sm:px-10 sm:py-8 lg:px-16 lg:py-10 flex flex-col justify-center">
+        <section className="w-full bg-white border border-[#D5E5E8] rounded-[20px] sm:rounded-[24px] p-4 sm:p-8 lg:p-10 space-y-5 sm:space-y-7 animate-fade-slide-up">
           {/* Bar Atas di Dalam Card: Dot Bernomor 1-2-3 di kiri + Tombol Auto-Input / Kosongkan Form di kanan */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-6 border-b border-[#C8DCE0]">
+          <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-5 pb-4 sm:pb-6 border-b border-[#C8DCE0]">
             {/* 3 Dot Bernomor 1, 2, 3 */}
             <nav aria-label="Langkah onboarding" className="flex flex-wrap items-center gap-2 sm:gap-3">
               {ONBOARDING_STEPS.map((item, idx) => {
@@ -388,7 +388,7 @@ export default function OnboardingPage() {
                     ? 'Finansial & Preferensi'
                     : 'Organisasi, Prestasi & Riset'}
                 </p>
-                <h1 className="text-[24px] lg:text-[28px] font-normal tracking-[-0.025em] text-[#180D39]">
+                <h1 className="text-[20px] sm:text-[24px] lg:text-[28px] font-normal tracking-[-0.025em] text-[#180D39] leading-snug">
                   {step === 1
                     ? 'Data kuliah dan bahasa Inggrismu.'
                     : step === 2
@@ -633,7 +633,7 @@ export default function OnboardingPage() {
                               setDraft({ ...draft, financialNeedLevel: opt.val });
                               clearFieldError('financialNeedLevel');
                             }}
-                            className={`group w-full text-left p-4 rounded-[14px] border cursor-pointer transition-all flex items-start gap-3.5 ${
+                            className={`group w-full text-left p-3.5 sm:p-4 rounded-[14px] border cursor-pointer transition-all flex items-start gap-3.5 ${
                               selected
                                 ? 'bg-[#F3F9FA] border-[#2A8E9E] ring-2 ring-[#2A8E9E]/15'
                                 : errors.financialNeedLevel
@@ -703,7 +703,7 @@ export default function OnboardingPage() {
                             role="radio"
                             aria-checked={selected}
                             onClick={() => setDraft({ ...draft, preferredScope: opt.val })}
-                            className={`group w-full text-left p-4 rounded-[14px] border cursor-pointer transition-all flex items-center justify-between gap-3 ${
+                            className={`group w-full text-left p-3.5 sm:p-4 rounded-[14px] border cursor-pointer transition-all flex items-center justify-between gap-3 ${
                               selected
                                 ? 'bg-[#F3F9FA] border-[#2A8E9E] ring-2 ring-[#2A8E9E]/15'
                                 : 'bg-white border-[#C8DCE0] hover:border-[#2A8E9E] hover:bg-[#FAFDFE]'
@@ -884,23 +884,28 @@ export default function OnboardingPage() {
           </div>
 
           {/* Tombol Navigasi Langkah + Catatan Validasi Ringkas */}
-          <div className="pt-6 border-t border-[#C8DCE0] flex flex-wrap items-center justify-between gap-4">
-            {step > 1 ? (
-              <button
-                type="button"
-                onClick={() => goToStep((step - 1) as 1 | 2 | 3)}
-                className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-[10px] border border-[#B8D0D4] bg-white text-[14px] font-semibold text-[#1D1E20] hover:border-[#2A8E9E]"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Kembali</span>
-              </button>
-            ) : (
-              <Link href="/register" className="text-[14px] font-medium text-[#516166] hover:text-[#1D1E20]">
-                &larr; Kembali
-              </Link>
-            )}
+          <div className="pt-5 sm:pt-6 border-t border-[#C8DCE0] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+            <div className="order-2 sm:order-1">
+              {step > 1 ? (
+                <button
+                  type="button"
+                  onClick={() => goToStep((step - 1) as 1 | 2 | 3)}
+                  className="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] px-5 rounded-[10px] border border-[#B8D0D4] bg-white text-[14px] font-semibold text-[#1D1E20] hover:border-[#2A8E9E]"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Kembali</span>
+                </button>
+              ) : (
+                <Link
+                  href="/register"
+                  className="inline-flex items-center justify-center w-full sm:w-auto min-h-[40px] sm:min-h-0 text-[14px] font-medium text-[#516166] hover:text-[#1D1E20]"
+                >
+                  &larr; Kembali
+                </Link>
+              )}
+            </div>
 
-            <div className="flex flex-wrap items-center gap-3 ml-auto">
+            <div className="order-1 sm:order-2 flex flex-col sm:flex-row sm:items-center gap-3 w-full sm:w-auto sm:ml-auto">
               {stepAlert ? (
                 <span
                   role="alert"
@@ -915,7 +920,7 @@ export default function OnboardingPage() {
                 <button
                   type="button"
                   onClick={() => goToStep((step + 1) as 1 | 2 | 3)}
-                  className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-[10px] bg-[#2A8E9E] text-white text-[14.5px] font-semibold hover:bg-[#227785] transition-colors"
+                  className="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] px-6 rounded-[10px] bg-[#2A8E9E] text-white text-[14.5px] font-semibold hover:bg-[#227785] transition-colors"
                 >
                   <span>Lanjut ke Langkah {step + 1}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -924,7 +929,7 @@ export default function OnboardingPage() {
                 <button
                   type="button"
                   onClick={handleFinish}
-                  className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-[10px] bg-[#2A8E9E] text-white text-[14.5px] font-semibold hover:bg-[#227785] transition-colors"
+                  className="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] px-6 rounded-[10px] bg-[#2A8E9E] text-white text-[14.5px] font-semibold hover:bg-[#227785] transition-colors"
                 >
                   <span>Lihat Rekomendasi Saya</span>
                   <ArrowRight className="w-4 h-4" />

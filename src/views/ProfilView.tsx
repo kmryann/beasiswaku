@@ -81,7 +81,7 @@ export default function ProfilPage() {
             <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E] mb-1">
               Profil &amp; Data Mahasiswa S1
             </p>
-            <h1 className="text-[26px] lg:text-[32px] font-normal tracking-[-0.025em] text-[#1D1E20] leading-tight">
+            <h1 className="text-[22px] sm:text-[26px] lg:text-[32px] font-normal tracking-[-0.025em] text-[#1D1E20] leading-tight">
               Perbarui profil untuk menghitung ulang kecocokan beasiswa.
             </h1>
           </div>
@@ -94,7 +94,7 @@ export default function ProfilPage() {
         </div>
 
         {/* Bar Auto-Input 1 Contoh Profil */}
-        <section className="bg-white border border-[#D5E5E8] rounded-[20px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section className="bg-white border border-[#D5E5E8] rounded-[20px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Wand2 className="w-5 h-5 text-[#2A8E9E] shrink-0" strokeWidth={2} />
             <div>
@@ -110,7 +110,7 @@ export default function ProfilPage() {
 
         {/* Form Lengkap Profil */}
         <form onSubmit={handleSave} className="space-y-6">
-          <section className="bg-white border border-[#D5E5E8] rounded-[20px] p-6 sm:p-8 space-y-6">
+          <section className="bg-white border border-[#D5E5E8] rounded-[20px] p-4 sm:p-8 space-y-5 sm:space-y-6">
             <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
               1. Data Akademik &amp; Bahasa
             </p>
@@ -276,7 +276,7 @@ export default function ProfilPage() {
             </label>
           </section>
 
-          <section className="bg-white border border-[#D5E5E8] rounded-[20px] p-6 sm:p-8 space-y-6">
+          <section className="bg-white border border-[#D5E5E8] rounded-[20px] p-4 sm:p-8 space-y-5 sm:space-y-6">
             <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
               2. Pengalaman Organisasi, Prestasi, &amp; Riset
             </p>
@@ -370,7 +370,7 @@ export default function ProfilPage() {
 
             <button
               type="submit"
-              className="inline-flex items-center gap-2 min-h-[44px] px-6 rounded-[10px] bg-[#2A8E9E] text-white text-[14.5px] font-semibold hover:bg-[#227785] transition-colors"
+              className="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] px-6 rounded-[10px] bg-[#2A8E9E] text-white text-[14.5px] font-semibold hover:bg-[#227785] transition-colors"
             >
               <Save className="w-4 h-4" />
               <span>Simpan Perubahan Profil</span>

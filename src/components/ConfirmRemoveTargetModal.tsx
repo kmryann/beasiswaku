@@ -40,7 +40,7 @@ export function ConfirmRemoveTargetModal({
         aria-hidden="true"
       />
 
-      <div className="relative z-10 w-full max-w-[420px] bg-white border border-[#C8DCE0] rounded-[20px] p-6 space-y-5 shadow-[0_24px_64px_rgba(24,13,57,0.24)] animate-fade-slide-up">
+      <div className="relative z-10 w-full max-w-[420px] bg-white border border-[#C8DCE0] rounded-[20px] p-5 sm:p-6 max-h-[90dvh] overflow-y-auto space-y-5 shadow-[0_24px_64px_rgba(24,13,57,0.24)] animate-fade-slide-up">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <span className="w-10 h-10 rounded-[12px] bg-[#FEF2F2] text-[#B91C1C] flex items-center justify-center shrink-0">
@@ -70,18 +70,18 @@ export function ConfirmRemoveTargetModal({
           </button>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#E9F3F4]">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-2 border-t border-[#E9F3F4]">
           <button
             type="button"
             onClick={onCancel}
-            className="h-10 px-4 rounded-[10px] border border-[#C8DCE0] bg-white text-[13.5px] font-semibold text-[#1D1E20] hover:border-[#2A8E9E] transition-colors"
+            className="h-10 px-4 w-full sm:w-auto rounded-[10px] border border-[#C8DCE0] bg-white text-[13.5px] font-semibold text-[#1D1E20] hover:border-[#2A8E9E] transition-colors"
           >
             Batal
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="inline-flex items-center gap-1.5 h-10 px-4 rounded-[10px] bg-[#B91C1C] text-white text-[13.5px] font-semibold hover:bg-[#991B1B] transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 h-10 px-4 w-full sm:w-auto rounded-[10px] bg-[#B91C1C] text-white text-[13.5px] font-semibold hover:bg-[#991B1B] transition-colors"
           >
             <Trash2 className="w-4 h-4" strokeWidth={2} />
             <span>Ya, Hapus Target</span>

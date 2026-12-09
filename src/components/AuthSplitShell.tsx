@@ -22,9 +22,9 @@ export function AuthSplitShell({
 }: AuthSplitShellProps) {
   return (
     <div className="min-h-screen w-full grid grid-cols-1 lg:grid-cols-12 bg-white">
-      {/* Panel Kiri: Gradien Brand #180D39 -> #2A8E9E dengan grid halus */}
+      {/* Panel Kiri: Gradien Brand #180D39 -> #2A8E9E (ringkas di mobile agar form langsung terlihat) */}
       <aside
-        className="lg:col-span-5 relative overflow-hidden text-white p-8 sm:p-12 lg:p-14 flex flex-col justify-between gap-12"
+        className="lg:col-span-5 relative overflow-hidden text-white px-5 py-4 sm:px-8 sm:py-5 lg:p-14 flex flex-col justify-between lg:gap-12"
         style={{
           backgroundImage:
             'radial-gradient(circle at 88% 18%, rgba(94, 234, 212, 0.18), transparent 44%), linear-gradient(155deg, #180D39 0%, #163B57 54%, #2A8E9E 100%)',
@@ -61,7 +61,7 @@ export function AuthSplitShell({
           </Link>
         </div>
 
-        <div className="relative z-10 space-y-6 max-w-md">
+        <div className="hidden lg:block relative z-10 space-y-6 max-w-md">
           <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#5EEAD4]">
             {kicker}
           </p>
@@ -81,13 +81,13 @@ export function AuthSplitShell({
           </ul>
         </div>
 
-        <p className="relative z-10 text-[12.5px] text-white/70">
+        <p className="hidden lg:block relative z-10 text-[12.5px] text-white/70">
           Khusus mahasiswa aktif S1 perguruan tinggi di Indonesia · 14 Beasiswa Terkurasi
         </p>
       </aside>
 
       {/* Panel Kanan: Form Bersih dengan Tab Switcher Login | Buat Akun */}
-      <main className="lg:col-span-7 bg-[#FAFDFE] flex items-center justify-center p-6 sm:p-10 lg:p-16">
+      <main className="lg:col-span-7 bg-[#FAFDFE] flex items-start lg:items-center justify-center px-4 py-6 sm:p-10 lg:p-16">
         <div className="w-full max-w-[440px] space-y-7">
           {/* Tab Switcher Garis Bawah: Buat Akun di Kiri, Login di Kanan */}
           <nav

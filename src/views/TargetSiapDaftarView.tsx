@@ -189,7 +189,7 @@ export default function TargetSiapDaftarView({ slug }: { slug: string }) {
 
       {/* HERO RINGKAS: Status 100% / Sudah Mendaftar */}
       <section
-        className={`rounded-[20px] px-6 py-5 sm:px-7 sm:py-6 text-white transition-colors ${
+        className={`rounded-[20px] px-4 py-4 sm:px-7 sm:py-6 text-white transition-colors ${
           progress.isSubmitted ? 'bg-[#180D39]' : 'bg-[#2A8E9E]'
         }`}
       >
@@ -205,7 +205,7 @@ export default function TargetSiapDaftarView({ slug }: { slug: string }) {
                   : 'Persiapan 100% Tuntas'}
               </span>
             </div>
-            <h2 className="text-[22px] sm:text-[25px] font-normal tracking-[-0.025em] leading-snug">
+            <h2 className="text-[20px] sm:text-[25px] font-normal tracking-[-0.025em] leading-snug">
               {progress.isSubmitted
                 ? `Pendaftaran ${scholarship.name} sudah tercatat.`
                 : `${firstName}, kamu siap mendaftar ${scholarship.name}.`}
@@ -223,10 +223,10 @@ export default function TargetSiapDaftarView({ slug }: { slug: string }) {
         </div>
       </section>
 
-      {/* GRID UTAMA: Rekap 4 Tahap (7 col) + 2 Langkah Aksi (5 col) */}
+      {/* GRID UTAMA: Rekap 4 Tahap (7 col) + 2 Langkah Aksi (5 col — tampil duluan di mobile agar CTA aksi langsung di atas) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Kiri: Rekap Ringkas 4 Tahap */}
-        <section className="lg:col-span-7 bg-white border border-[#C8DCE0] rounded-[20px] p-6 space-y-4">
+        <section className="lg:col-span-7 bg-white border border-[#C8DCE0] rounded-[20px] p-4 sm:p-6 space-y-4">
           <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-[#E9F3F4]">
             <h3 className="text-[16px] font-bold text-[#180D39]">Rekap Persiapan</h3>
             <button
@@ -268,8 +268,8 @@ export default function TargetSiapDaftarView({ slug }: { slug: string }) {
           </div>
         </section>
 
-        {/* Kanan: 2 Langkah Aksi Langsung (Minim Teks, Aksi Sangat Jelas) */}
-        <section className="lg:col-span-5 bg-white border border-[#C8DCE0] rounded-[20px] p-6 space-y-5">
+        {/* Kanan: 2 Langkah Aksi Langsung (di mobile naik ke atas agar tombol portal & Tandai Sudah Mendaftar langsung terlihat) */}
+        <section className="order-first lg:order-none lg:col-span-5 bg-white border border-[#C8DCE0] rounded-[20px] p-4 sm:p-6 space-y-5">
           <h3 className="text-[16px] font-bold text-[#180D39] pb-3.5 border-b border-[#E9F3F4]">
             Langkah Terakhir
           </h3>
@@ -342,17 +342,17 @@ export default function TargetSiapDaftarView({ slug }: { slug: string }) {
 
       {/* LANGKAH SELANJUTNYA PASCA-DAFTAR (ringkas) */}
       {progress.isSubmitted ? (
-        <section className="bg-white border border-[#C8DCE0] rounded-[20px] px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section className="bg-white border border-[#C8DCE0] rounded-[20px] p-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <h3 className="text-[16px] font-bold text-[#180D39]">
             {otherTarget
               ? `Lanjut siapkan target kedua: ${otherTarget.name}`
               : 'Masih ada 1 slot target kosong — mau pilih target kedua?'}
           </h3>
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full sm:w-auto shrink-0">
             {otherTarget ? (
               <Link
                 href={`/target/${otherTarget.slug}/checklist`}
-                className="inline-flex items-center gap-2 h-10 px-4 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785]"
+                className="inline-flex items-center justify-center gap-2 w-full sm:w-auto h-10 px-4 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785]"
               >
                 <Target className="w-4 h-4" strokeWidth={2} />
                 <span>Lanjut {otherTarget.name}</span>
@@ -361,7 +361,7 @@ export default function TargetSiapDaftarView({ slug }: { slug: string }) {
             ) : (
               <Link
                 href="/rekomendasi"
-                className="inline-flex items-center gap-2 h-10 px-4 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785]"
+                className="inline-flex items-center justify-center gap-2 w-full sm:w-auto h-10 px-4 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785]"
               >
                 <Award className="w-4 h-4" strokeWidth={2} />
                 <span>Pilih Target Kedua</span>
@@ -370,7 +370,7 @@ export default function TargetSiapDaftarView({ slug }: { slug: string }) {
             )}
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-[10px] border border-[#C8DCE0] bg-white text-[13.5px] font-semibold text-[#180D39] hover:border-[#2A8E9E]"
+              className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto h-10 px-4 rounded-[10px] border border-[#C8DCE0] bg-white text-[13.5px] font-semibold text-[#180D39] hover:border-[#2A8E9E]"
             >
               <span>Dashboard</span>
             </Link>

@@ -409,7 +409,7 @@ export function AppShell({ children, pageTitle }: AppShellProps) {
             onClick={() => setMobileNavOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-[285px] max-w-[85vw] h-full border-r border-[#D5E5E8]">
+          <aside className="relative z-10 w-[285px] max-w-[85vw] h-[100dvh] border-r border-[#D5E5E8]">
             {renderSidebarContent()}
           </aside>
         </div>
@@ -418,17 +418,17 @@ export function AppShell({ children, pageTitle }: AppShellProps) {
       {/* Main Content Area (w-full container-fluid dengan breathing room proporsional) */}
       <div className="flex-1 min-w-0 w-full flex flex-col">
         {/* Top Utility Bar: Bersih dengan Judul Halaman & Tombol AI Mentor Aksen Jelas */}
-        <header className="sticky top-0 z-30 h-[68px] bg-white border-b border-[#D5E5E8] px-5 sm:px-8 lg:px-10 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-14 sm:h-[68px] bg-white border-b border-[#D5E5E8] px-4 sm:px-8 lg:px-10 flex items-center justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
               aria-label="Buka navigasi"
-              className="lg:hidden w-9 h-9 rounded-[10px] border border-[#D5E5E8] flex items-center justify-center text-[#1D1E20]"
+              className="lg:hidden w-9 h-9 rounded-[10px] border border-[#D5E5E8] flex items-center justify-center text-[#1D1E20] shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <span className="text-[15px] font-bold text-[#180D39] truncate">
+            <span className="text-[14px] sm:text-[15px] font-bold text-[#180D39] truncate">
               {resolvedTitle}
             </span>
           </div>
@@ -438,20 +438,21 @@ export function AppShell({ children, pageTitle }: AppShellProps) {
             <button
               type="button"
               onClick={() => setMentorOpen(!mentorOpen)}
-              className={`inline-flex items-center gap-2 h-10 px-4 rounded-[10px] text-[13.5px] font-bold transition-all ${
+              className={`inline-flex items-center gap-2 h-9 sm:h-10 px-3 sm:px-4 rounded-[10px] text-[12.5px] sm:text-[13.5px] font-bold transition-all ${
                 mentorOpen
                   ? 'bg-[#180D39] text-white ring-2 ring-[#2A8E9E] ring-offset-1'
                   : 'bg-[#180D39] text-white hover:bg-[#29175E]'
               }`}
             >
               <Sparkles className="w-4 h-4 text-[#5EEAD4]" strokeWidth={2.2} />
-              <span>Tanya AI Mentor</span>
+              <span className="sm:hidden">AI Mentor</span>
+              <span className="hidden sm:inline">Tanya AI Mentor</span>
             </button>
           </div>
         </header>
 
         {/* Fluid Canvas Content — scroll normal agar konten tidak terpotong di layar pendek */}
-        <main className="flex-1 w-full px-5 py-6 sm:px-8 lg:px-10 lg:py-8">
+        <main className="flex-1 w-full px-4 py-4 sm:px-8 sm:py-6 lg:px-10 lg:py-8">
           {children}
         </main>
       </div>

@@ -69,7 +69,7 @@ export default function RekomendasiPage() {
           <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
             Rekomendasi Untukmu
           </p>
-          <h1 className="text-[26px] lg:text-[32px] font-normal tracking-[-0.025em] text-[#180D39] leading-tight">
+          <h1 className="text-[22px] sm:text-[26px] lg:text-[32px] font-normal tracking-[-0.025em] text-[#180D39] leading-tight">
             Beasiswa yang paling cocok buat profil S1 milikmu.
           </h1>
           <p className="text-[13.5px] text-[#516166] tabular-nums">
@@ -87,7 +87,7 @@ export default function RekomendasiPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 w-full sm:w-auto shrink-0">
           {/* Tombol Filter Popover (seperti Urutkan, tidak memunculkan card) */}
           <div className="relative" ref={filterRef}>
             <button
@@ -97,7 +97,7 @@ export default function RekomendasiPage() {
                 setShowSortMenu(false);
               }}
               aria-expanded={showFilterMenu}
-              className={`inline-flex items-center gap-2 h-11 px-4 rounded-[10px] border text-[13.5px] font-semibold transition-colors ${
+              className={`inline-flex items-center justify-center gap-2 w-full sm:w-auto h-11 px-4 rounded-[10px] border text-[13.5px] font-semibold transition-colors ${
                 showFilterMenu || activeFilterCount > 0
                   ? 'bg-[#180D39] border-[#180D39] text-white'
                   : 'bg-white border-[#D5E5E8] text-[#1D1E20] hover:border-[#2A8E9E]'
@@ -110,7 +110,7 @@ export default function RekomendasiPage() {
             </button>
 
             {showFilterMenu ? (
-              <div className="absolute right-0 mt-2 w-60 bg-white border border-[#C8DCE0] rounded-[14px] p-1.5 z-30 shadow-lg">
+              <div className="absolute left-0 lg:left-auto lg:right-0 mt-2 w-60 max-w-[calc(100vw-2rem)] bg-white border border-[#C8DCE0] rounded-[14px] p-1.5 z-30 shadow-lg">
                 <p className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-[0.07em] text-[#708186]">
                   Cakupan Wilayah
                 </p>
@@ -151,7 +151,7 @@ export default function RekomendasiPage() {
                 setShowFilterMenu(false);
               }}
               aria-expanded={showSortMenu}
-              className={`inline-flex items-center gap-2 h-11 px-4 rounded-[10px] border text-[13.5px] font-semibold transition-colors ${
+              className={`inline-flex items-center justify-center gap-2 w-full sm:w-auto h-11 px-4 rounded-[10px] border text-[13.5px] font-semibold transition-colors ${
                 showSortMenu || sortBy !== 'SCORE'
                   ? 'bg-[#180D39] border-[#180D39] text-white'
                   : 'bg-white border-[#D5E5E8] text-[#1D1E20] hover:border-[#2A8E9E]'
@@ -162,7 +162,7 @@ export default function RekomendasiPage() {
             </button>
 
             {showSortMenu ? (
-              <div className="absolute right-0 mt-2 w-60 bg-white border border-[#C8DCE0] rounded-[14px] p-1.5 z-30 shadow-lg">
+              <div className="absolute right-0 mt-2 w-60 max-w-[calc(100vw-2rem)] bg-white border border-[#C8DCE0] rounded-[14px] p-1.5 z-30 shadow-lg">
                 <p className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-[0.07em] text-[#708186]">
                   Urutkan Berdasarkan
                 </p>
@@ -208,7 +208,7 @@ export default function RekomendasiPage() {
 
       {/* Catatan transparan program di bawah ambang kecocokan */}
       {excludedCount > 0 ? (
-        <div className="bg-white border border-[#C8DCE0] rounded-[18px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-white border border-[#C8DCE0] rounded-[18px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-0.5">
             <p className="text-[14px] font-bold text-[#180D39]">
               {isFallback
@@ -221,7 +221,7 @@ export default function RekomendasiPage() {
           </div>
           <Link
             href="/katalog"
-            className="inline-flex items-center gap-2 h-10 px-4 rounded-[10px] border border-[#180D39] bg-white text-[#180D39] text-[13px] font-semibold hover:bg-[#180D39] hover:text-white transition-colors shrink-0"
+            className="inline-flex items-center justify-center gap-2 w-full sm:w-auto h-10 px-4 rounded-[10px] border border-[#180D39] bg-white text-[#180D39] text-[13px] font-semibold hover:bg-[#180D39] hover:text-white transition-colors shrink-0"
           >
             <span>Buka Katalog</span>
             <ArrowRight className="w-4 h-4" />

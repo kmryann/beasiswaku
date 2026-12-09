@@ -115,7 +115,7 @@ export default function BeasiswaDetailView({ slug }: { slug: string }) {
 
       {/* BAGIAN 1: HEADER RINGKAS + AKSI UTAMA */}
       <section className="bg-white border border-[#C8DCE0] rounded-[20px] overflow-hidden">
-        <div className="w-full h-[130px] sm:h-[155px] bg-[#180D39] overflow-hidden">
+        <div className="w-full h-[110px] sm:h-[155px] bg-[#180D39] overflow-hidden">
           <img
             src={scholarship.image}
             alt={scholarship.name}
@@ -123,28 +123,28 @@ export default function BeasiswaDetailView({ slug }: { slug: string }) {
           />
         </div>
 
-        <div className="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1 min-w-0">
             <p className="text-[11.5px] font-bold uppercase tracking-[0.07em] text-[#2A8E9E]">
               {scholarship.scope === 'DALAM_NEGERI' ? 'Dalam Negeri' : 'Luar Negeri'}
               <span className="mx-2 text-[#B8D0D4]">|</span>
               {scholarship.provider}
             </p>
-            <h1 className="text-[24px] lg:text-[28px] font-bold tracking-[-0.025em] text-[#180D39] leading-tight">
+            <h1 className="text-[21px] sm:text-[24px] lg:text-[28px] font-bold tracking-[-0.025em] text-[#180D39] leading-tight">
               {scholarship.name}
             </h1>
             <p className="text-[13.5px] text-[#516166]">{scholarship.programType}</p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 shrink-0">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 w-full lg:w-auto shrink-0">
             <DeadlineDisplay deadline={scholarship.deadline} showLabel />
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
               {isTarget ? (
                 <>
                   <button
                     type="button"
                     onClick={handleSetTarget}
-                    className="inline-flex items-center gap-2 h-10 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785] transition-colors"
+                    className="inline-flex items-center justify-center gap-2 flex-1 sm:flex-initial h-10 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785] transition-colors"
                   >
                     <Check className="w-4 h-4" />
                     <span>Buka Workspace</span>
@@ -155,7 +155,7 @@ export default function BeasiswaDetailView({ slug }: { slug: string }) {
                     onClick={() => setConfirmRemoveOpen(true)}
                     aria-label="Hapus dari Target Saya"
                     title="Hapus dari Target Saya"
-                    className="h-10 w-10 rounded-[10px] border border-[#D5E5E8] flex items-center justify-center text-[#516166] hover:border-[#B91C1C] hover:text-[#B91C1C]"
+                    className="h-10 w-10 rounded-[10px] border border-[#D5E5E8] flex items-center justify-center text-[#516166] hover:border-[#B91C1C] hover:text-[#B91C1C] shrink-0"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -164,7 +164,7 @@ export default function BeasiswaDetailView({ slug }: { slug: string }) {
                 <button
                   type="button"
                   onClick={handleSetTarget}
-                  className="inline-flex items-center gap-2 h-10 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785] transition-colors tabular-nums"
+                  className="inline-flex items-center justify-center gap-2 flex-1 sm:flex-initial h-10 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785] transition-colors tabular-nums"
                 >
                   <Target className="w-4 h-4" />
                   <span>Jadikan Target ({targetIds.length}/2)</span>
@@ -178,8 +178,8 @@ export default function BeasiswaDetailView({ slug }: { slug: string }) {
       {/* BAGIAN 2 (FOKUS UTAMA): KENAPA DIREKOMENDASIKAN — SUDAH CHECK vs MASIH KURANG */}
       <section className="bg-white border border-[#C8DCE0] rounded-[20px] overflow-hidden">
         {/* Ringkasan Alasan & Skor */}
-        <div className="p-5 sm:p-6 border-b border-[#D5E5E8] flex flex-col md:flex-row md:items-center justify-between gap-5">
-          <div className="flex items-start sm:items-center gap-4 min-w-0">
+        <div className="p-4 sm:p-6 border-b border-[#D5E5E8] flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-4 min-w-0">
             <MatchScoreRing score={evaluation.score} size="lg" />
             <div className="space-y-1.5 min-w-0">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -221,7 +221,7 @@ export default function BeasiswaDetailView({ slug }: { slug: string }) {
         {/* 2 Kolom Kontras Langsung: Sudah Terpenuhi (✓) vs Masih Kurang (⚠/✕) */}
         <div className="grid grid-cols-1 lg:grid-cols-2 lg:divide-x divide-[#D5E5E8]">
           {/* Kolom Kiri: Yang Sudah Check / Aman */}
-          <div className="p-5 sm:p-6 space-y-3.5">
+          <div className="p-4 sm:p-6 space-y-3.5">
             <div className="inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.07em] text-[#15803D]">
               <CheckCircle2 className="w-4 h-4" strokeWidth={2.2} />
               <span>Sudah Memenuhi ({metCriteria.length})</span>
@@ -257,7 +257,7 @@ export default function BeasiswaDetailView({ slug }: { slug: string }) {
           </div>
 
           {/* Kolom Kanan: Yang Masih Kurang / Perlu Dikejar */}
-          <div className="p-5 sm:p-6 bg-[#FAFDFE] border-t lg:border-t-0 border-[#D5E5E8] flex flex-col justify-between gap-4">
+          <div className="p-4 sm:p-6 bg-[#FAFDFE] border-t lg:border-t-0 border-[#D5E5E8] flex flex-col justify-between gap-4">
             <div className="space-y-3.5">
               <div className="inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.07em] text-[#B45309]">
                 <AlertTriangle className="w-4 h-4" strokeWidth={2.2} />
@@ -329,7 +329,7 @@ export default function BeasiswaDetailView({ slug }: { slug: string }) {
                 <button
                   type="button"
                   onClick={() => setMentorOpen(true)}
-                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[10px] bg-[#180D39] text-white text-[12.5px] font-semibold hover:bg-[#29175E] transition-colors shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto h-9 px-3.5 rounded-[10px] bg-[#180D39] text-white text-[12.5px] font-semibold hover:bg-[#29175E] transition-colors shrink-0"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-[#5EEAD4]" />
                   <span>Tanya Strategi AI Mentor</span>
@@ -343,7 +343,7 @@ export default function BeasiswaDetailView({ slug }: { slug: string }) {
       {/* BAGIAN 3: INFORMASI PROGRAM (Ringkas 2 Kolom) */}
       <article className="bg-white border border-[#C8DCE0] rounded-[20px] overflow-hidden grid grid-cols-1 lg:grid-cols-12 lg:divide-x divide-[#D5E5E8]">
         {/* Kolom Kiri: Tentang, Benefit, Nilai Inti */}
-        <div className="lg:col-span-7 p-5 sm:p-6 divide-y divide-[#E9F3F4]">
+        <div className="lg:col-span-7 p-4 sm:p-6 divide-y divide-[#E9F3F4]">
           <section className="pb-5 space-y-2">
             <h2 className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
               Tentang Program
@@ -386,7 +386,7 @@ export default function BeasiswaDetailView({ slug }: { slug: string }) {
         </div>
 
         {/* Kolom Kanan: Daftar Berkas Wajib */}
-        <div className="lg:col-span-5 p-5 sm:p-6 bg-[#FAFDFE] border-t lg:border-t-0 border-[#D5E5E8] space-y-3.5">
+        <div className="lg:col-span-5 p-4 sm:p-6 bg-[#FAFDFE] border-t lg:border-t-0 border-[#D5E5E8] space-y-3.5">
           <h2 className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E]">
             Daftar Berkas Wajib ({scholarship.mandatoryChecklist.length})
           </h2>

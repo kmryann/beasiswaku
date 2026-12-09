@@ -33,8 +33,8 @@ export const CatalogCard = React.memo(function CatalogCard({
       </div>
 
       {/* Konten Ringkas (3 Kolom Katalog) */}
-      <div className="p-5 flex-1 flex flex-col">
-        <div className="flex items-center justify-between gap-2 text-[12px] text-[#516166] mb-1.5">
+      <div className="p-4 sm:p-5 flex-1 flex flex-col">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[12px] text-[#516166] mb-1.5">
           <span>
             {scholarship.scope === 'DALAM_NEGERI' ? 'Dalam Negeri' : 'Luar Negeri'}
             <span className="mx-1.5 text-[#B8D0D4]">|</span>
@@ -52,13 +52,13 @@ export const CatalogCard = React.memo(function CatalogCard({
         </Link>
         <p className="text-[13px] text-[#516166] mt-0.5">{scholarship.provider}</p>
 
-        <div className="flex items-start gap-2 mt-3.5 text-[13px] text-[#1D1E20] leading-snug">
+        <div className="flex items-start gap-2 mt-3.5 mb-4 text-[13px] text-[#1D1E20] leading-snug">
           <Award className="w-4 h-4 text-[#2A8E9E] shrink-0 mt-0.5" strokeWidth={1.75} />
           <p className="line-clamp-2">{scholarship.benefitShort}</p>
         </div>
 
         {/* Footer: Kiri Deadline 2 Baris, Kanan Percentage Circle + Lihat Detail */}
-        <div className="mt-auto pt-4 border-t border-[#E9F3F4] flex items-end justify-between gap-3 mt-5">
+        <div className="mt-auto pt-4 border-t border-[#E9F3F4] flex items-end justify-between gap-3">
           <DeadlineDisplay deadline={scholarship.deadline} />
           <div className="flex items-center gap-3 shrink-0">
             <MatchScoreRing score={evaluation.score} size="sm" />

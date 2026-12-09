@@ -140,10 +140,10 @@ export function AiMentorDrawer() {
       {/* Overlay Drawer Setengah Layar (Desain Modern, Lega & Nyaman Dibaca) */}
       <aside
         aria-label="Panel AI Mentor"
-        className="fixed top-0 right-0 z-50 h-screen w-full md:w-1/2 md:min-w-[540px] bg-white border-l border-[#C8DCE0] shadow-[0_24px_64px_rgba(24,13,57,0.22)] flex flex-col animate-drawer-in"
+        className="fixed top-0 right-0 z-50 h-[100dvh] w-full md:w-1/2 md:min-w-[540px] bg-white border-l border-[#C8DCE0] shadow-[0_24px_64px_rgba(24,13,57,0.22)] flex flex-col animate-drawer-in"
       >
         {/* Header Bersih & Modern */}
-        <header className="px-6 sm:px-8 py-4 bg-white border-b border-[#C8DCE0] flex items-center justify-between gap-4 shrink-0">
+        <header className="px-4 sm:px-8 py-3.5 sm:py-4 bg-white border-b border-[#C8DCE0] flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-[12px] bg-[#180D39] text-[#5EEAD4] flex items-center justify-center shrink-0">
               <Sparkles className="w-5 h-5" strokeWidth={2} />
@@ -179,16 +179,17 @@ export function AiMentorDrawer() {
               onClick={() => setMentorOpen(false)}
               aria-label="Minimize AI Mentor"
               title="Minimize AI Mentor"
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[10px] border border-[#C8DCE0] bg-[#F3F9FA] text-[12.5px] font-semibold text-[#180D39] hover:border-[#180D39] hover:bg-[#180D39] hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3.5 rounded-[10px] border border-[#C8DCE0] bg-[#F3F9FA] text-[12.5px] font-semibold text-[#180D39] hover:border-[#180D39] hover:bg-[#180D39] hover:text-white transition-colors"
             >
               <Minimize2 className="w-3.5 h-3.5" strokeWidth={2} />
-              <span>Minimize</span>
+              <span className="hidden sm:inline">Minimize</span>
+              <span className="sm:hidden">Tutup</span>
             </button>
           </div>
         </header>
 
         {/* Area Konten / Percakapan */}
-        <div className="flex-1 overflow-y-auto px-6 sm:px-8 py-6 bg-[#FAFDFE] flex flex-col">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-5 sm:py-6 bg-[#FAFDFE] flex flex-col">
           {!hasMessages ? (
             /* Tampilan Awal yang Lega & Mengundang */
             <div className="my-auto max-w-[540px] mx-auto w-full space-y-6 py-4">
@@ -196,7 +197,7 @@ export function AiMentorDrawer() {
                 <p className="text-[12px] font-bold uppercase tracking-[0.09em] text-[#2A8E9E]">
                   Halo, {firstName}
                 </p>
-                <h2 className="text-[24px] sm:text-[26px] font-normal tracking-[-0.025em] text-[#180D39] leading-snug">
+                <h2 className="text-[21px] sm:text-[26px] font-normal tracking-[-0.025em] text-[#180D39] leading-snug">
                   Ada yang mau kita bahas soal beasiswamu?
                 </h2>
               </div>
@@ -253,7 +254,7 @@ export function AiMentorDrawer() {
                   ) : null}
 
                   <div
-                    className={`flex flex-col max-w-[82%] ${
+                    className={`flex flex-col max-w-[88%] sm:max-w-[82%] ${
                       msg.sender === 'user' ? 'items-end' : 'items-start'
                     }`}
                   >
@@ -291,7 +292,7 @@ export function AiMentorDrawer() {
         </div>
 
         {/* Footer Composer + Saran Lanjutan Ringkas saat Sudah Chat */}
-        <div className="px-6 sm:px-8 py-4 border-t border-[#C8DCE0] bg-white space-y-3 shrink-0">
+        <div className="px-4 sm:px-8 py-3.5 sm:py-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-[#C8DCE0] bg-white space-y-3 shrink-0">
           {hasMessages && !isThinking ? (
             <div className="flex flex-wrap gap-2">
               {proactive.quickPrompts.slice(0, 2).map((prompt) => (
@@ -319,7 +320,7 @@ export function AiMentorDrawer() {
               value={input}
               disabled={isThinking}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Tulis pertanyaanmu soal beasiswa, CV, esai, atau wawancara..."
+              placeholder="Tanya soal beasiswa, CV, esai, atau wawancara..."
               className="flex-1 min-w-0 h-10 px-3 bg-transparent text-[14px] text-[#1D1E20] placeholder:text-[#708186] focus:outline-none disabled:opacity-60"
             />
             <button

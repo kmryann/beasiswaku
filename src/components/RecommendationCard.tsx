@@ -61,7 +61,7 @@ export const RecommendationCard = React.memo(function RecommendationCard({
       </div>
 
       {/* Konten Ringkas & Jelas */}
-      <div className="p-5 sm:p-6 flex-1 flex flex-col gap-4">
+      <div className="p-4 sm:p-6 flex-1 flex flex-col gap-4">
         {/* Judul + Match Score Percentage Circle */}
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
@@ -70,7 +70,7 @@ export const RecommendationCard = React.memo(function RecommendationCard({
               {scholarship.provider}
             </p>
             <Link href={`/beasiswa/${scholarship.slug}`} className="group">
-              <h3 className="text-[18.5px] font-bold text-[#180D39] leading-snug tracking-[-0.015em] group-hover:text-[#2A8E9E] transition-colors mt-0.5">
+              <h3 className="text-[17px] sm:text-[18.5px] font-bold text-[#180D39] leading-snug tracking-[-0.015em] group-hover:text-[#2A8E9E] transition-colors mt-0.5">
                 {scholarship.name}
               </h3>
             </Link>
@@ -135,7 +135,7 @@ export const RecommendationCard = React.memo(function RecommendationCard({
         <div className="mt-auto pt-4 border-t border-[#E9F3F4] flex flex-wrap items-center justify-between gap-3">
           <DeadlineDisplay deadline={scholarship.deadline} />
 
-          <div className="flex items-center gap-2">
+          <div className="w-full sm:w-auto grid grid-cols-[auto_1fr] sm:flex items-center gap-2">
             <Link
               href={`/beasiswa/${scholarship.slug}`}
               className="inline-flex items-center justify-center h-10 px-3.5 rounded-[10px] border border-[#B8D0D4] bg-white text-[13px] font-semibold text-[#1D1E20] hover:border-[#2A8E9E] hover:text-[#2A8E9E] transition-colors"

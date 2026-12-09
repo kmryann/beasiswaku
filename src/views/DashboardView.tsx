@@ -140,17 +140,17 @@ export default function DashboardPage() {
             Halo, {profile.fullName ? profile.fullName.split(' ')[0] : 'Mahasiswa S1'}.
           </h1>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <Link
             href="/katalog"
-            className="inline-flex items-center gap-2 h-9 [@media(min-height:840px)]:h-10 px-4 rounded-[10px] border border-[#C8DCE0] bg-white text-[13px] [@media(min-height:840px)]:text-[13.5px] font-semibold text-[#1D1E20] hover:border-[#2A8E9E] hover:text-[#2A8E9E] transition-colors"
+            className="inline-flex items-center justify-center gap-2 flex-1 sm:flex-initial h-9 [@media(min-height:840px)]:h-10 px-4 rounded-[10px] border border-[#C8DCE0] bg-white text-[13px] [@media(min-height:840px)]:text-[13.5px] font-semibold text-[#1D1E20] hover:border-[#2A8E9E] hover:text-[#2A8E9E] transition-colors"
           >
             <Compass className="w-4 h-4" strokeWidth={1.85} />
             <span>Katalog</span>
           </Link>
           <Link
             href="/rekomendasi"
-            className="inline-flex items-center gap-2 h-9 [@media(min-height:840px)]:h-10 px-4 rounded-[10px] bg-[#2A8E9E] text-white text-[13px] [@media(min-height:840px)]:text-[13.5px] font-semibold hover:bg-[#227785] transition-colors"
+            className="inline-flex items-center justify-center gap-2 flex-1 sm:flex-initial h-9 [@media(min-height:840px)]:h-10 px-4 rounded-[10px] bg-[#2A8E9E] text-white text-[13px] [@media(min-height:840px)]:text-[13.5px] font-semibold hover:bg-[#227785] transition-colors"
           >
             <Award className="w-4 h-4" strokeWidth={1.85} />
             <span>Lihat Rekomendasi</span>
@@ -158,55 +158,58 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* BLOK 1: Strip Metrik 3 Kolom */}
-      <section className="bg-white border border-[#C8DCE0] rounded-[18px] grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#D5E5E8] shrink-0">
-        <div className="px-5 py-2.5 [@media(min-height:840px)]:py-4 flex items-center justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.07em] text-[#708186]">
-              Target Aktif
+      {/* BLOK 1: Strip Metrik 3 Kolom (padat 3 kolom di mobile agar Target Aktif langsung terlihat) */}
+      <section className="bg-white border border-[#C8DCE0] rounded-[18px] overflow-hidden grid grid-cols-3 divide-x divide-[#D5E5E8] shrink-0">
+        <div className="px-3 py-3 sm:px-5 sm:py-2.5 [@media(min-height:840px)]:py-4 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="min-w-0">
+            <p className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.07em] text-[#708186] truncate">
+              <span className="sm:hidden">Target</span>
+              <span className="hidden sm:inline">Target Aktif</span>
             </p>
-            <p className="text-[20px] [@media(min-height:840px)]:text-[24px] font-bold text-[#180D39] tabular-nums leading-tight mt-0.5">
+            <p className="text-[19px] sm:text-[20px] [@media(min-height:840px)]:text-[24px] font-bold text-[#180D39] tabular-nums leading-tight mt-0.5">
               {activeTargets.length}
-              <span className="text-[14px] font-medium text-[#708186]">/2</span>
+              <span className="text-[13px] sm:text-[14px] font-medium text-[#708186]">/2</span>
             </p>
           </div>
-          <span className="w-9 h-9 [@media(min-height:840px)]:w-10 [@media(min-height:840px)]:h-10 rounded-[11px] bg-[#F3F9FA] text-[#2A8E9E] flex items-center justify-center shrink-0">
+          <span className="hidden sm:flex w-9 h-9 [@media(min-height:840px)]:w-10 [@media(min-height:840px)]:h-10 rounded-[11px] bg-[#F3F9FA] text-[#2A8E9E] items-center justify-center shrink-0">
             <Target className="w-[18px] h-[18px] [@media(min-height:840px)]:w-5 [@media(min-height:840px)]:h-5" strokeWidth={1.9} />
           </span>
         </div>
 
         <Link
           href="/rekomendasi"
-          className="px-5 py-2.5 [@media(min-height:840px)]:py-4 flex items-center justify-between gap-3 hover:bg-[#FAFDFE] transition-colors group"
+          className="px-3 py-3 sm:px-5 sm:py-2.5 [@media(min-height:840px)]:py-4 flex items-center justify-between gap-2 sm:gap-3 hover:bg-[#FAFDFE] transition-colors group"
         >
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.07em] text-[#708186]">
-              Beasiswa Cocok (≥ 70%)
+          <div className="min-w-0">
+            <p className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.07em] text-[#708186] truncate">
+              <span className="sm:hidden">Cocok</span>
+              <span className="hidden sm:inline">Beasiswa Cocok (≥ 70%)</span>
             </p>
-            <p className="text-[20px] [@media(min-height:840px)]:text-[24px] font-bold text-[#180D39] tabular-nums leading-tight mt-0.5 group-hover:text-[#2A8E9E] transition-colors">
+            <p className="text-[19px] sm:text-[20px] [@media(min-height:840px)]:text-[24px] font-bold text-[#180D39] tabular-nums leading-tight mt-0.5 group-hover:text-[#2A8E9E] transition-colors">
               {matchedRecommendations.length}
-              <span className="text-[13px] font-medium text-[#516166] ml-1.5">program</span>
+              <span className="hidden sm:inline text-[13px] font-medium text-[#516166] ml-1.5">program</span>
             </p>
           </div>
-          <span className="w-9 h-9 [@media(min-height:840px)]:w-10 [@media(min-height:840px)]:h-10 rounded-[11px] bg-[#F3F9FA] text-[#2A8E9E] flex items-center justify-center shrink-0">
+          <span className="hidden sm:flex w-9 h-9 [@media(min-height:840px)]:w-10 [@media(min-height:840px)]:h-10 rounded-[11px] bg-[#F3F9FA] text-[#2A8E9E] items-center justify-center shrink-0">
             <Award className="w-[18px] h-[18px] [@media(min-height:840px)]:w-5 [@media(min-height:840px)]:h-5" strokeWidth={1.9} />
           </span>
         </Link>
 
         <Link
           href="/katalog"
-          className="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#FAFDFE] transition-colors group rounded-r-[18px]"
+          className="px-3 py-3 sm:px-5 sm:py-2.5 [@media(min-height:840px)]:py-4 flex items-center justify-between gap-2 sm:gap-3 hover:bg-[#FAFDFE] transition-colors group"
         >
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.07em] text-[#708186]">
-              Katalog Tersedia
+          <div className="min-w-0">
+            <p className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.07em] text-[#708186] truncate">
+              <span className="sm:hidden">Katalog</span>
+              <span className="hidden sm:inline">Katalog Tersedia</span>
             </p>
-            <p className="text-[22px] font-bold text-[#180D39] tabular-nums leading-tight mt-0.5 group-hover:text-[#2A8E9E] transition-colors">
+            <p className="text-[19px] sm:text-[22px] font-bold text-[#180D39] tabular-nums leading-tight mt-0.5 group-hover:text-[#2A8E9E] transition-colors">
               {SCHOLARSHIPS.length}
-              <span className="text-[13px] font-medium text-[#516166] ml-1.5">program</span>
+              <span className="hidden sm:inline text-[13px] font-medium text-[#516166] ml-1.5">program</span>
             </p>
           </div>
-          <span className="w-10 h-10 rounded-[11px] bg-[#F3F9FA] text-[#180D39] flex items-center justify-center shrink-0">
+          <span className="hidden sm:flex w-10 h-10 rounded-[11px] bg-[#F3F9FA] text-[#180D39] items-center justify-center shrink-0">
             <Compass className="w-5 h-5" strokeWidth={1.9} />
           </span>
         </Link>
@@ -289,7 +292,7 @@ export default function DashboardPage() {
               ];
 
               return (
-                <section className="flex-1 bg-[#2A8E9E] text-white rounded-[20px] p-5 sm:p-6 flex flex-col justify-between gap-4">
+                <section className="flex-1 bg-[#2A8E9E] text-white rounded-[20px] p-4 sm:p-6 flex flex-col justify-between gap-4">
                   {/* Baris Atas: Label Target Aktif + Tombol Switcher Target 1 / Target 2 */}
                   <div className="flex flex-wrap items-center justify-between gap-3 shrink-0">
                     <div className="flex items-center gap-2">
@@ -342,11 +345,11 @@ export default function DashboardPage() {
                       <div className="min-w-0">
                         <Link
                           href={`/target/${item.scholarship.slug}/checklist`}
-                          className="text-[21px] [@media(min-height:840px)]:text-[25px] font-normal tracking-[-0.025em] leading-[1.18] text-white hover:text-[#E9F3F4] transition-colors truncate block"
+                          className="text-[19px] sm:text-[21px] [@media(min-height:840px)]:text-[25px] font-normal tracking-[-0.025em] leading-[1.2] sm:leading-[1.18] text-white hover:text-[#E9F3F4] transition-colors sm:truncate block"
                         >
                           {item.scholarship.name}
                         </Link>
-                        <p className="text-[13px] text-white/85 truncate mt-1 tabular-nums">
+                        <p className="text-[12.5px] sm:text-[13px] text-white/85 sm:truncate mt-1 tabular-nums leading-snug">
                           {item.scholarship.provider} · Deadline{' '}
                           {formatIndonesianDate(item.scholarship.deadline)} (Sisa{' '}
                           {Math.max(0, item.daysLeft)} hari)
@@ -422,7 +425,7 @@ export default function DashboardPage() {
 
                     <Link
                       href={nextAction.href}
-                      className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-[10px] bg-white text-[#180D39] text-[13px] font-bold hover:bg-[#E9F3F4] transition-colors shrink-0"
+                      className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-[10px] bg-white text-[#180D39] text-[13px] font-bold hover:bg-[#E9F3F4] transition-colors w-full sm:w-auto shrink-0"
                     >
                       {nextAction.isSubmitted ? (
                         <CheckCircle2 className="w-4 h-4 text-[#15803D]" strokeWidth={2.2} />
@@ -504,7 +507,7 @@ export default function DashboardPage() {
           {compactRecommendations.map(({ scholarship, evaluation }) => (
             <li
               key={scholarship.id}
-              className="px-5 py-2 [@media(min-height:840px)]:py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-[#FAFDFE] transition-colors"
+              className="px-4 sm:px-5 py-3.5 sm:py-2 [@media(min-height:840px)]:py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-[#FAFDFE] transition-colors"
             >
               <div className="flex items-center gap-3.5 min-w-0 flex-1">
                 <MatchScoreRing score={evaluation.score} size="sm" />
@@ -512,7 +515,7 @@ export default function DashboardPage() {
                   <div className="flex flex-wrap items-baseline gap-x-2">
                     <Link
                       href={`/beasiswa/${scholarship.slug}`}
-                      className="text-[14.5px] xl:text-[15px] font-bold text-[#180D39] hover:text-[#2A8E9E] transition-colors truncate"
+                      className="text-[14.5px] xl:text-[15px] font-bold text-[#180D39] hover:text-[#2A8E9E] transition-colors sm:truncate"
                     >
                       {scholarship.name}
                     </Link>
@@ -520,25 +523,25 @@ export default function DashboardPage() {
                       {scholarship.scope === 'DALAM_NEGERI' ? 'Dalam Negeri' : 'Luar Negeri'}
                     </span>
                   </div>
-                  <p className="text-[12.5px] text-[#516166] truncate mt-0.5">
+                  <p className="text-[12.5px] text-[#516166] sm:truncate mt-0.5 leading-snug">
                     {scholarship.provider} · {scholarship.benefitShort}
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between md:justify-end gap-3.5 shrink-0">
+              <div className="flex flex-wrap items-center justify-between md:justify-end gap-3 w-full md:w-auto shrink-0">
                 <DeadlineDisplay deadline={scholarship.deadline} />
                 <div className="flex items-center gap-2">
                   <Link
                     href={`/beasiswa/${scholarship.slug}`}
-                    className="inline-flex items-center justify-center h-8 xl:h-9 px-3.5 rounded-[10px] border border-[#C8DCE0] bg-white text-[12.5px] xl:text-[13px] font-semibold text-[#1D1E20] hover:border-[#2A8E9E] hover:text-[#2A8E9E] transition-colors"
+                    className="inline-flex items-center justify-center h-9 px-3.5 rounded-[10px] border border-[#C8DCE0] bg-white text-[12.5px] xl:text-[13px] font-semibold text-[#1D1E20] hover:border-[#2A8E9E] hover:text-[#2A8E9E] transition-colors"
                   >
                     Detail
                   </Link>
                   <button
                     type="button"
                     onClick={() => handleQuickTarget(scholarship.id, scholarship.slug)}
-                    className="inline-flex items-center gap-1.5 h-8 xl:h-9 px-3.5 rounded-[10px] bg-[#2A8E9E] text-white text-[12.5px] xl:text-[13px] font-semibold hover:bg-[#227785] transition-colors"
+                    className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[10px] bg-[#2A8E9E] text-white text-[12.5px] xl:text-[13px] font-semibold hover:bg-[#227785] transition-colors"
                   >
                     <Target className="w-3.5 h-3.5" strokeWidth={2} />
                     <span>Jadikan Target</span>

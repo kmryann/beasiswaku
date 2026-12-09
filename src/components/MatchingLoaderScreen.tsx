@@ -87,7 +87,7 @@ export function MatchingLoaderScreen({
   const strokeDashoffset = circumference * (1 - displayPercent / 100);
 
   const card = (
-    <div className="w-full max-w-[600px] bg-white border border-[#C8DCE0] rounded-[24px] p-7 sm:p-10 space-y-7 shadow-[0_18px_48px_rgba(24,13,57,0.06)] animate-fade-slide-up">
+    <div className="w-full max-w-[600px] bg-white border border-[#C8DCE0] rounded-[24px] p-5 sm:p-10 space-y-5 sm:space-y-7 shadow-[0_18px_48px_rgba(24,13,57,0.06)] animate-fade-slide-up">
       {/* Bagian Atas: Cincin Progres Halus + Pulse Ring + Heading */}
       <div className="flex flex-col items-center text-center space-y-4">
         <div className="relative w-28 h-28 flex items-center justify-center">
@@ -258,17 +258,20 @@ export function MatchingLoaderScreen({
 
   return (
     <div className="min-h-screen w-full bg-[#E9F3F4] text-[#1D1E20] flex flex-col">
-      <header className="w-full bg-white border-b border-[#D5E5E8] px-6 sm:px-10 h-[72px] flex items-center justify-between">
+      <header className="w-full bg-white border-b border-[#D5E5E8] px-4 sm:px-10 h-16 sm:h-[72px] flex items-center justify-between gap-3">
         <BrandLogo variant="dark" size="md" />
         <span
           className={`text-[13px] font-semibold tabular-nums transition-colors ${
             isComplete ? 'text-[#15803D]' : 'text-[#2A8E9E]'
           }`}
         >
-          {isComplete ? 'Rekomendasi Siap · 100%' : `Menyiapkan Rekomendasi · ${displayPercent}%`}
+          <span className="hidden sm:inline">
+            {isComplete ? 'Rekomendasi Siap · 100%' : `Menyiapkan Rekomendasi · ${displayPercent}%`}
+          </span>
+          <span className="sm:hidden">{isComplete ? 'Siap · 100%' : `${displayPercent}%`}</span>
         </span>
       </header>
-      <main className="flex-1 w-full flex items-center justify-center px-6 py-10">{card}</main>
+      <main className="flex-1 w-full flex items-center justify-center px-4 py-6 sm:px-6 sm:py-10">{card}</main>
     </div>
   );
 }

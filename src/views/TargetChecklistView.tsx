@@ -152,7 +152,7 @@ export default function TargetChecklistView({ slug }: { slug: string }) {
         <div id="checklist-persyaratan" className="scroll-mt-24 lg:col-span-7 space-y-4">
           {/* Analisis Gap Otomatis */}
           {gapItems.length > 0 ? (
-            <section className="bg-white border border-[#C8DCE0] border-l-4 border-l-[#B45309] rounded-[18px] p-5 space-y-3">
+            <section className="bg-white border border-[#C8DCE0] border-l-4 border-l-[#B45309] rounded-[18px] p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="inline-flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 text-[#B45309] shrink-0" strokeWidth={2.2} />
@@ -200,7 +200,7 @@ export default function TargetChecklistView({ slug }: { slug: string }) {
           ) : null}
 
           {/* Checklist Administrasi Wajib */}
-          <section className="bg-white border border-[#C8DCE0] rounded-[18px] p-5 space-y-3.5">
+          <section className="bg-white border border-[#C8DCE0] rounded-[18px] p-4 sm:p-5 space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E9F3F4]">
               <div className="flex items-baseline gap-2.5">
                 <p className="text-[12px] font-bold uppercase tracking-[0.07em] text-[#180D39]">
@@ -215,7 +215,7 @@ export default function TargetChecklistView({ slug }: { slug: string }) {
                 <button
                   type="button"
                   onClick={() => checkAllChecklistItems(scholarship.id, allIds)}
-                  className="h-8 px-3 rounded-[9px] border border-[#2A8E9E] text-[#2A8E9E] text-[12px] font-semibold hover:bg-[#2A8E9E] hover:text-white transition-colors"
+                  className="h-9 px-3.5 rounded-[9px] border border-[#2A8E9E] text-[#2A8E9E] text-[12px] font-semibold hover:bg-[#2A8E9E] hover:text-white transition-colors"
                 >
                   Tandai Semua Selesai
                 </button>
@@ -265,7 +265,7 @@ export default function TargetChecklistView({ slug }: { slug: string }) {
         </div>
 
         {/* Kolom Kanan: TIMELINE VERTIKAL BERJALUR & BERNODE (tersinkron dengan progres nyata) */}
-        <aside className="lg:col-span-5 bg-white border border-[#C8DCE0] rounded-[18px] p-5 space-y-4">
+        <aside className="lg:col-span-5 bg-white border border-[#C8DCE0] rounded-[18px] p-4 sm:p-5 space-y-4">
           <div className="pb-3.5 border-b border-[#E9F3F4] space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="inline-flex items-center gap-2">
@@ -303,7 +303,7 @@ export default function TargetChecklistView({ slug }: { slug: string }) {
                 <React.Fragment key={step.code}>
                   {/* Penanda Posisi "Hari Ini" tepat pada jalur vertikal */}
                   {showTodayBefore ? (
-                    <li className="relative flex items-center gap-4 pb-6" aria-label="Posisi hari ini">
+                    <li className="relative flex items-center gap-3 sm:gap-4 pb-5 sm:pb-6" aria-label="Posisi hari ini">
                       <span
                         className="absolute left-[13px] top-3 -bottom-1 w-[2px] bg-[#2A8E9E]/45"
                         aria-hidden="true"
@@ -322,7 +322,7 @@ export default function TargetChecklistView({ slug }: { slug: string }) {
                   ) : null}
 
                   {/* Node Tonggak Timeline */}
-                  <li className={`relative flex items-start gap-4 ${isLast ? '' : 'pb-6'}`}>
+                  <li className={`relative flex items-start gap-3 sm:gap-4 ${isLast ? '' : 'pb-5 sm:pb-6'}`}>
                     {!isLast ? (
                       <span
                         className={`absolute left-[13px] top-6 -bottom-1 w-[2px] ${

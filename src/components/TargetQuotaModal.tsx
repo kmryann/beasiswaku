@@ -56,7 +56,7 @@ export function TargetQuotaModal() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="quota-modal-title"
-        className="w-full max-w-lg bg-white border border-[#C8DCE0] rounded-[20px] p-6 space-y-5 shadow-[0_24px_64px_rgba(24,13,57,0.24)] animate-fade-slide-up"
+        className="w-full max-w-lg bg-white border border-[#C8DCE0] rounded-[20px] p-5 sm:p-6 max-h-[90dvh] overflow-y-auto space-y-5 shadow-[0_24px_64px_rgba(24,13,57,0.24)] animate-fade-slide-up"
       >
         {confirmTarget && confirmProgress ? (
           <>
@@ -94,11 +94,11 @@ export function TargetQuotaModal() {
               <strong>{confirmTarget.name}</strong> akan dihapus permanen dan tidak bisa dikembalikan.
             </div>
 
-            <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#E9F3F4]">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 pt-2 border-t border-[#E9F3F4]">
               <button
                 type="button"
                 onClick={() => setConfirmRemoveId(null)}
-                className="inline-flex items-center gap-1.5 px-4 h-10 rounded-[10px] border border-[#C8DCE0] text-[13.5px] font-semibold text-[#1D1E20] hover:border-[#2A8E9E] transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto px-4 h-10 rounded-[10px] border border-[#C8DCE0] text-[13.5px] font-semibold text-[#1D1E20] hover:border-[#2A8E9E] transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Pilih Lainnya</span>
@@ -106,7 +106,7 @@ export function TargetQuotaModal() {
               <button
                 type="button"
                 onClick={handleConfirmSwap}
-                className="inline-flex items-center gap-1.5 px-4 h-10 rounded-[10px] bg-[#B91C1C] text-white text-[13.5px] font-semibold hover:bg-[#991B1B] transition-colors"
+                className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto px-4 h-10 rounded-[10px] bg-[#B91C1C] text-white text-[13.5px] font-semibold hover:bg-[#991B1B] transition-colors"
               >
                 <ArrowRightLeft className="w-4 h-4" />
                 <span>Ya, Ganti Target</span>
@@ -146,10 +146,10 @@ export function TargetQuotaModal() {
                 return (
                   <div
                     key={id}
-                    className="flex items-center justify-between gap-3 p-3.5 rounded-[14px] bg-[#F3F9FA] border border-[#D5E5E8]"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-[14px] bg-[#F3F9FA] border border-[#D5E5E8]"
                   >
                     <div className="min-w-0">
-                      <p className="text-[14px] font-bold text-[#1D1E20] truncate">{item.name}</p>
+                      <p className="text-[14px] font-bold text-[#1D1E20] sm:truncate">{item.name}</p>
                       <p className="text-[12.5px] text-[#516166] tabular-nums">
                         Progres saat ini: {prog.totalPercent}% · Deadline{' '}
                         {formatIndonesianDate(item.deadline)}
@@ -158,7 +158,7 @@ export function TargetQuotaModal() {
                     <button
                       type="button"
                       onClick={() => setConfirmRemoveId(id)}
-                      className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-[10px] bg-[#2A8E9E] text-white text-[13px] font-semibold hover:bg-[#227785] shrink-0"
+                      className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto px-3.5 h-9 rounded-[10px] bg-[#2A8E9E] text-white text-[13px] font-semibold hover:bg-[#227785] shrink-0"
                     >
                       <ArrowRightLeft className="w-3.5 h-3.5" />
                       <span>Ganti</span>

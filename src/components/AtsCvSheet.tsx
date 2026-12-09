@@ -79,11 +79,11 @@ export function AtsCvSheet({ rawText, fileName }: AtsCvSheetProps) {
       {/* Meta strip di atas kertas ATS */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#516166]">
         <span>Pratinjau Kertas Standar ATS · Single-Column · Tanpa Tabel/Grafik</span>
-        {fileName ? <span className="font-semibold text-[#1D1E20]">{fileName}</span> : null}
+        {fileName ? <span className="font-semibold text-[#1D1E20] truncate max-w-full">{fileName}</span> : null}
       </div>
 
       {/* Lembar Kertas A4 ATS Monokrom Bersih */}
-      <div className="bg-white border border-[#B8D0D4] rounded-[10px] px-7 py-8 sm:px-10 sm:py-9 text-[#111827] shadow-[0_6px_20px_rgba(19,70,80,0.05)]">
+      <div className="bg-white border border-[#B8D0D4] rounded-[10px] px-4 py-5 sm:px-10 sm:py-9 text-[#111827] shadow-[0_6px_20px_rgba(19,70,80,0.05)] break-words">
         {/* Header Nama & Kontak Standar ATS */}
         <header className="text-center pb-4 border-b-[1.5px] border-[#111827]">
           <h2 className="text-[20px] sm:text-[22px] font-bold uppercase tracking-[0.04em] text-[#111827] leading-tight">
@@ -118,7 +118,7 @@ export function AtsCvSheet({ rawText, fileName }: AtsCvSheetProps) {
                     const bulletText = entry.replace(/^[-•*]\s+/, '');
                     const { left, right } = splitTitleAndDate(bulletText);
                     return (
-                      <div key={eIdx} className="flex items-start justify-between gap-3 pl-3 text-[12.5px] leading-[1.48] text-[#1F2937]">
+                      <div key={eIdx} className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-x-3 gap-y-0.5 pl-1.5 sm:pl-3 text-[12.5px] leading-[1.48] text-[#1F2937]">
                         <div className="flex items-start gap-2 min-w-0">
                           <span className="mt-[6px] w-1 h-1 bg-[#111827] shrink-0" aria-hidden="true" />
                           <span>{left}</span>
@@ -142,7 +142,7 @@ export function AtsCvSheet({ rawText, fileName }: AtsCvSheetProps) {
                   return (
                     <div
                       key={eIdx}
-                      className={`flex items-baseline justify-between gap-3 ${
+                      className={`flex flex-wrap sm:flex-nowrap items-baseline justify-between gap-x-3 gap-y-0.5 ${
                         looksLikeRoleHeader ? 'pt-1' : ''
                       }`}
                     >

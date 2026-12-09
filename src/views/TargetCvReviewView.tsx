@@ -137,7 +137,7 @@ export default function TargetCvReviewView({ slug }: { slug: string }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* KOLOM KIRI: DOKUMEN CV ATS */}
-        <section className="lg:col-span-7 bg-white border border-[#C8DCE0] rounded-[18px] p-5 space-y-4">
+        <section className="lg:col-span-7 bg-white border border-[#C8DCE0] rounded-[18px] p-4 sm:p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-[#E9F3F4]">
             <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#180D39]">
               {hasDraft ? 'Dokumen CV ATS' : 'Unggah CV ATS'}
@@ -148,7 +148,7 @@ export default function TargetCvReviewView({ slug }: { slug: string }) {
                 type="button"
                 disabled={isBusy}
                 onClick={handleSimulatedUpload}
-                className="inline-flex items-center gap-2 h-9 px-3.5 rounded-[9px] bg-[#180D39] text-white text-[13px] font-semibold hover:bg-[#29175E] disabled:opacity-50 transition-colors"
+                className="inline-flex items-center justify-center gap-2 w-full sm:w-auto h-9 px-3.5 rounded-[9px] bg-[#180D39] text-white text-[13px] font-semibold hover:bg-[#29175E] disabled:opacity-50 transition-colors"
               >
                 <Upload className="w-3.5 h-3.5 text-[#5EEAD4]" strokeWidth={2} />
                 <span>Simulasi Upload Revisi (Contoh)</span>
@@ -181,7 +181,7 @@ export default function TargetCvReviewView({ slug }: { slug: string }) {
               </div>
             </div>
           ) : !hasDraft ? (
-            <div className="border-2 border-dashed border-[#B8D0D4] bg-[#F3F9FA] rounded-[16px] p-8 sm:p-10 text-center space-y-4">
+            <div className="border-2 border-dashed border-[#B8D0D4] bg-[#F3F9FA] rounded-[16px] p-6 sm:p-10 text-center space-y-4">
               <div className="w-12 h-12 rounded-[14px] bg-[#180D39] text-[#5EEAD4] mx-auto flex items-center justify-center">
                 <FileUp className="w-6 h-6" strokeWidth={1.85} />
               </div>
@@ -196,7 +196,7 @@ export default function TargetCvReviewView({ slug }: { slug: string }) {
               <button
                 type="button"
                 onClick={handleSimulatedUpload}
-                className="inline-flex items-center gap-2 h-10 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785] transition-colors"
+                className="inline-flex items-center justify-center gap-2 w-full sm:w-auto h-10 px-5 rounded-[10px] bg-[#2A8E9E] text-white text-[13.5px] font-semibold hover:bg-[#227785] transition-colors"
               >
                 <Upload className="w-4 h-4" strokeWidth={2} />
                 <span>Simulasi Upload Draf Awal</span>
@@ -207,8 +207,12 @@ export default function TargetCvReviewView({ slug }: { slug: string }) {
           )}
         </section>
 
-        {/* KOLOM KANAN: HASIL REVIEW CV */}
-        <aside className="lg:col-span-5 bg-white border border-[#C8DCE0] rounded-[18px] p-5 space-y-5 lg:sticky lg:top-20">
+        {/* KOLOM KANAN: HASIL REVIEW CV (di mobile naik ke atas begitu draf diunggah agar hasil review langsung terlihat) */}
+        <aside
+          className={`lg:col-span-5 bg-white border border-[#C8DCE0] rounded-[18px] p-4 sm:p-5 space-y-5 lg:sticky lg:top-20 ${
+            hasDraft || analyzing ? 'order-first lg:order-none' : ''
+          }`}
+        >
           <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-[#E9F3F4]">
             <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#180D39]">
               Hasil Review
@@ -250,7 +254,7 @@ export default function TargetCvReviewView({ slug }: { slug: string }) {
               <Sparkles className="w-5 h-5 text-[#2A8E9E]" strokeWidth={1.85} />
               <p className="text-[15px] font-bold text-[#180D39]">Menunggu dokumen CV</p>
               <p className="text-[13px] text-[#516166] leading-relaxed">
-                Klik <strong>Simulasi Upload Draf Awal</strong> di kiri untuk melihat skor dan saran perbaikan.
+                Klik <strong>Simulasi Upload Draf Awal</strong> untuk melihat skor dan saran perbaikan.
               </p>
             </div>
           ) : (

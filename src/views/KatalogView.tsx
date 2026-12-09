@@ -77,7 +77,7 @@ export default function KatalogPage() {
           <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#2A8E9E] mb-1">
             Katalog Beasiswa S1
           </p>
-          <h1 className="text-[26px] lg:text-[32px] font-normal tracking-[-0.025em] text-[#180D39] leading-tight">
+          <h1 className="text-[22px] sm:text-[26px] lg:text-[32px] font-normal tracking-[-0.025em] text-[#180D39] leading-tight">
             Lihat semua 14 program beasiswa S1 yang aktif.
           </h1>
         </div>
@@ -104,7 +104,7 @@ export default function KatalogPage() {
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="grid grid-cols-2 md:flex items-center gap-2.5">
             {/* Tombol Filter */}
             <button
               type="button"
@@ -113,7 +113,7 @@ export default function KatalogPage() {
                 setShowSortMenu(false);
               }}
               aria-expanded={showFilters}
-              className={`inline-flex items-center gap-2 h-11 px-4 rounded-[10px] border text-[13.5px] font-semibold transition-colors ${
+              className={`inline-flex items-center justify-center gap-2 w-full md:w-auto h-11 px-4 rounded-[10px] border text-[13.5px] font-semibold transition-colors ${
                 showFilters || activeDropdownCount > 0
                   ? 'bg-[#180D39] border-[#180D39] text-white'
                   : 'bg-white border-[#D5E5E8] text-[#1D1E20] hover:border-[#2A8E9E]'
@@ -131,7 +131,7 @@ export default function KatalogPage() {
                 type="button"
                 onClick={() => setShowSortMenu((v) => !v)}
                 aria-expanded={showSortMenu}
-                className={`inline-flex items-center gap-2 h-11 px-4 rounded-[10px] border text-[13.5px] font-semibold transition-colors ${
+                className={`inline-flex items-center justify-center gap-2 w-full md:w-auto h-11 px-4 rounded-[10px] border text-[13.5px] font-semibold transition-colors ${
                   showSortMenu || sortBy !== 'DEADLINE'
                     ? 'bg-[#180D39] border-[#180D39] text-white'
                     : 'bg-white border-[#D5E5E8] text-[#1D1E20] hover:border-[#2A8E9E]'
@@ -142,7 +142,7 @@ export default function KatalogPage() {
               </button>
 
               {showSortMenu ? (
-                <div className="absolute right-0 mt-2 w-60 bg-white border border-[#C8DCE0] rounded-[14px] p-1.5 z-30 shadow-lg">
+                <div className="absolute right-0 mt-2 w-60 max-w-[calc(100vw-2rem)] bg-white border border-[#C8DCE0] rounded-[14px] p-1.5 z-30 shadow-lg">
                   {[
                     { val: 'DEADLINE' as const, label: 'Deadline Terdekat' },
                     { val: 'SCORE' as const, label: 'Skor Kecocokan Tertinggi' },
